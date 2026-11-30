@@ -3,13 +3,13 @@
 requires 'perl', '5.014';
 
 requires 'Carp';
-requires 'ExtUtils::MakeMaker', '6.64';
+requires 'ExtUtils::MakeMaker', '6.64';   # Minimum version for TEST_REQUIRES
 requires 'Getopt::Long';
 requires 'Params::Get', '0.13';
 requires 'Pod::Usage';
 
 on 'configure' => sub {
-	requires 'ExtUtils::MakeMaker', '6.64';
+	requires 'ExtUtils::MakeMaker', '6.64';   # Minimum version for TEST_REQUIRES
 };
 
 on 'test' => sub {
