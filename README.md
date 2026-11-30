@@ -62,6 +62,9 @@ a wide range of regex features.
 - Ranges: `[a-zA-Z0-9]`
 - Escape sequences in classes: `[\d\w]`
 - POSIX classes: `[[:digit:]]`, `[[:^alpha:]]`
+- Punctuation, a `-` at either end and a `]` at the start are literal, as in `[!#.]`, `[a-]` and `[]a]`
+- `[\b]` is a backspace
+- Negated classes, and `\D`, `\W` and `\S`, give printable ASCII characters where the class allows any
 
 ### Escape Sequences
 
@@ -81,12 +84,17 @@ a wide range of regex features.
 
 - `{n}` - exactly n times
 - `{n,m}` - between n and m times
-- `{n,}` - n or more times
+- `{n,}` - n or more times (n to n+4 times)
+- `{,n}` - up to n times, from Perl 5.34
 - `+` - one or more (1-5 times)
 - `*` - zero or more (0-5 times)
 - `?` - zero or one
 - `++`, `*+`, `?+`, `{n,m}+` - possessive quantifiers
 - `+?`, `*?`, `??`, `{n,m}?` - lazy quantifiers
+
+From Perl 5.34 there may be blanks within the braces, as in `a{ 1, 3 }`.
+Braces which do not form a quantifier, such as those in `a{x}`, are literal characters,
+but a pattern or group cannot start with one.
 
 ### Grouping and Alternation
 
@@ -95,11 +103,15 @@ a wide range of regex features.
 - `(?>...)` - atomic group
 - `(?i)` - inline case insensitivity. Strings use the case written in the pattern
 - `|` - alternation (e.g., `cat|dog|bird`)
-- `(?<name`...)> - named capturing group
+- `(?<name>...)` - named capturing group
 - `\1` to `\9` - backreferences, with groups numbered by their opening parenthesis
 - `\g1`, `\g{1}` - backreferences, and `\g{-1}` counting back from the latest group
-- `\k<name`>, `\k{name}`, `\k'name'`, `\g{name}` - named backreference
+- `\k<name>`, `\k{name}`, `\k'name'`, `\g{name}` - named backreference
 - Backreferences may be quantified, as in `(a)\1{2}`
+- Groups and alternations may be nested, an alternative may be empty, and alternation need not be within a group
+- A quantified group is generated once and then repeated, so `(a|b){3}` gives `aaa` or `bbb`
+- Groups in alternatives which are not chosen still take a number
+- A group which is left out captures nothing, so with `(a)?\1` it is always included
 
 ### Lookaheads and Lookbehinds
 
@@ -117,7 +129,7 @@ Candidates are generated until one matches.
 
 ### Other
 
-- `.` - any character (printable ASCII)
+- `.` - any character (printable ASCII, excluding the space)
 - Literal characters
 - `^` and `$` anchors (stripped during parsing)
 
@@ -156,6 +168,11 @@ one inside a group does not.
 Creates a new generator. `$regex` can be a compiled regex (qr//) or a string.
 `$length` is optional and defaults to 10 (used for fallback generation).
 
+#### Messages
+
+- `Regex pattern is required` - `$regex` is not defined
+- A string which is not a valid regex dies with the error from Perl
+
 #### Api Specification
 
 ##### Input
@@ -181,6 +198,11 @@ Creates a new generator. `$regex` can be a compiled regex (qr//) or a string.
 Generates a random string matching the regex. First tries smart parsing, then
 falls back to brute force if needed. Tries up to `$max_attempts` times
 (default 1000) before croaking.
+
+#### Messages
+
+- `Failed to generate matching string after %d attempts. Pattern: %s`
+- With the environment variable `DEBUG_REGEX_GEN` set, a warning says why smart parsing failed
 
 #### Api Specification
 
@@ -210,6 +232,12 @@ cannot match, so it tries again, up to 1000 times.
 For patterns with lookarounds, word boundaries, `\A`, `\z`, `\Z`, atomic groups
 or inline flags it tries up to 1000 times to build a string which
 matches, then croaks.
+
+#### Messages
+
+- `Failed to generate matching string after 1000 attempts. Pattern: %s`
+- `Backreference %s used before group defined`, or `Named backreference %s used before group defined`
+- `Unmatched [`, `Unmatched (` or `Quantifier '%s' without preceding element` - the pattern could not be parsed
 
 #### Api Specification
 
@@ -247,12 +275,16 @@ Parameters:
 - `$unique` - If true, ensures all generated strings are unique. May return fewer
 than `$count` strings if uniqueness cannot be achieved within reasonable attempts.
 Accepts any true value (1, 'unique', etc.)
+Up to 100 strings are generated for each one requested.
 
-Returns: List of generated strings
+Returns: List of generated strings, in the order they were generated.
+In scalar context, the number of strings.
 
-Dies: If count is not a positive integer
+#### Messages
 
-Warns: If unable to generate the requested number of unique strings
+- `Count must be a positive integer`
+- `Only generated %d unique strings out of %d requested` - a warning; the strings which were found are returned
+- Any message from `generate()`
 
 #### Api Specification
 
@@ -277,7 +309,8 @@ Warns: If unable to generate the requested number of unique strings
 
 ### Get\_Seed()
 
-Gets the random seed for reproducible generation
+Gets the random seed for reproducible generation.
+Returns `undef` if `set_seed()` has not been called on this object.
 
 #### Api Specification
 
@@ -297,7 +330,18 @@ Gets the random seed for reproducible generation
 
 ### Set\_Seed($Seed)
 
-Sets the random seed for reproducible generation
+Sets the random seed for reproducible generation,
+and returns the object so that calls can be chained.
+Any defined value, including 0, may be used.
+This calls `srand()`, so it also affects every other use of Perl's random number generator.
+
+```perl
+my $str = $gen->set_seed(42)->generate();
+```
+
+#### Messages
+
+- `Seed must be defined`
 
 #### Api Specification
 
@@ -333,6 +377,25 @@ if ($suggestion) {
 }
 ```
 
+Returns `undef` if there is nothing to suggest, otherwise a reference to a hash with these keys:
+
+- `reason` - why the suggestion is made
+- `tips` - a reference to an array of advice
+- `pattern` - a replacement pattern, or `undef` where none can be offered
+
+Only the first of these which applies is reported:
+
+- A very complex pattern. No replacement
+- Backreferences. No replacement
+- A range `{n,m}` more than 10 wide. The replacement uses the midpoint
+- More than 10 alternatives. No replacement
+- A group of three single letters, such as `(a|b|c)`. The replacement is a class, `[abc]`
+- Lookarounds. Those at the edges are replaced by ordinary groups; for others there is no replacement
+- `\p{L}`. The replacement is `[A-Za-z]`
+- A run of 20 or more literal letters. No replacement
+
+Apart from the one for lookarounds, a replacement does not generate the same set of strings.
+
 #### Api Specification
 
 ##### Input
@@ -361,12 +424,17 @@ if ($suggestion) {
 
 Checks if a string matches the pattern without generating.
 The whole string must match: a trailing newline is not ignored.
+Returns 1 if it does, otherwise 0.
 
 ```
 if ($gen->validate('1234')) {
   print "Valid!\n";
 }
 ```
+
+#### Messages
+
+- `String must be defined`
 
 #### Api Specification
 
@@ -398,12 +466,26 @@ print "Min length: $info->{min_length}\n";
 print "Has Unicode: ", $info->{features}{has_unicode} ? "Yes" : "No", "\n";
 ```
 
-`pattern_info` analyzes a regular expression to produce a structured summary of its characteristics,
-including estimated string lengths, detected features, and an overall complexity rating.
-It first calls `_estimate_length` to heuristically compute the minimum and maximum possible lengths of strings matching the pattern by scanning for literals,
-character classes, and quantifiers.
-It then detects the presence of advanced regex constructions such as alternation, lookahead or lookbehind assertions, named groups, and Unicode properties, storing them in a feature hash.
-Finally, it calculates a rough "complexity" classification based on pattern length and detected features-returning a hash reference that describes the regex's structure, estimated lengths, and complexity level.
+The result is a reference to a hash with these keys:
+
+- `pattern` - the pattern, as a string
+- `min_length`, `max_length` - the shortest and longest strings which would be generated
+- `estimated_length` - midway between the two, rounded down
+- `features` - a reference to a hash of the flags below, each 1 or 0
+- `complexity` - `simple`, `moderate`, `complex` or `very_complex`, from the length of the pattern and its features
+
+The flags are:
+
+- `has_alternation`
+- `has_backreferences`
+- `has_lookahead`, `has_lookbehind`
+- `has_named_groups`
+- `has_possessive` - possessive quantifiers
+- `has_unicode` - Unicode properties, `\p`
+
+The lengths are estimates.
+They follow the repetition counts used for generation, so `a+` is taken to be 1 to 5 characters.
+The result is calculated once for each object, and the same reference is returned each time.
 
 #### Api Specification
 
@@ -438,6 +520,17 @@ For consistency with [Data::Random::String](https://metacpan.org/pod/Data%3A%3AR
 ```perl
 print Data::Random::String::Matches->create_random_string(length => 3, regex => '\d{3}'), "\n";
 ```
+
+This is a class method which creates a generator and calls `generate()` once.
+It takes named parameters, or a reference to a hash of them:
+
+- `regex` - the pattern, required
+- `length` - as for `new()`, optional
+
+#### Messages
+
+- `Regex pattern is required`
+- Any message from `new()` or `generate()`
 
 #### Api Specification
 

@@ -11,6 +11,13 @@ use utf8;
 
 our $VERSION = '0.06';
 
+# A quantifier in braces.  Perl 5.34 added {,n} and blanks within the braces:
+# earlier versions read those as literal text, as do all versions for any
+# other braces, such as {x}
+my $braces = $] >= 5.034
+	? qr/\{[ \t]*(?:(?<min>\d+)[ \t]*(?:(?<comma>,)[ \t]*(?<max>\d*))?|(?<comma>,)[ \t]*(?<max>\d+))[ \t]*\}/
+	: qr/\{(?<min>\d+)(?:(?<comma>,)(?<max>\d*))?\}/;
+
 =head1 NAME
 
 Data::Random::String::Matches - Generate random strings matching a regex
@@ -80,6 +87,12 @@ a wide range of regex features.
 
 =item * POSIX classes: C<[[:digit:]]>, C<[[:^alpha:]]>
 
+=item * Punctuation, a C<-> at either end and a C<]> at the start are literal, as in C<[!#.]>, C<[a-]> and C<[]a]>
+
+=item * C<[\b]> is a backspace
+
+=item * Negated classes, and C<\D>, C<\W> and C<\S>, give printable ASCII characters where the class allows any
+
 =back
 
 =head2 Escape Sequences
@@ -118,7 +131,9 @@ a wide range of regex features.
 
 =item * C<{n,m}> - between n and m times
 
-=item * C<{n,}> - n or more times
+=item * C<{n,}> - n or more times (n to n+4 times)
+
+=item * C<{,n}> - up to n times, from Perl 5.34
 
 =item * C<+> - one or more (1-5 times)
 
@@ -131,6 +146,10 @@ a wide range of regex features.
 =item * C<+?>, C<*?>, C<??>, C<{n,m}?> - lazy quantifiers
 
 =back
+
+From Perl 5.34 there may be blanks within the braces, as in C<a{ 1, 3 }>.
+Braces which do not form a quantifier, such as those in C<a{x}>, are literal characters,
+but a pattern or group cannot start with one.
 
 =head2 Grouping and Alternation
 
@@ -146,15 +165,23 @@ a wide range of regex features.
 
 =item * C<|> - alternation (e.g., C<cat|dog|bird>)
 
-=item * C<(?<name>...)> - named capturing group
+=item * C<< (?<name>...) >> - named capturing group
 
 =item * C<\1> to C<\9> - backreferences, with groups numbered by their opening parenthesis
 
 =item * C<\g1>, C<\g{1}> - backreferences, and C<\g{-1}> counting back from the latest group
 
-=item * C<\k<name>>, C<\k{name}>, C<\k'name'>, C<\g{name}> - named backreference
+=item * C<< \k<name> >>, C<\k{name}>, C<\k'name'>, C<\g{name}> - named backreference
 
 =item * Backreferences may be quantified, as in C<(a)\1{2}>
+
+=item * Groups and alternations may be nested, an alternative may be empty, and alternation need not be within a group
+
+=item * A quantified group is generated once and then repeated, so C<(a|b){3}> gives C<aaa> or C<bbb>
+
+=item * Groups in alternatives which are not chosen still take a number
+
+=item * A group which is left out captures nothing, so with C<(a)?\1> it is always included
 
 =back
 
@@ -181,7 +208,7 @@ Candidates are generated until one matches.
 
 =over 4
 
-=item * C<.> - any character (printable ASCII)
+=item * C<.> - any character (printable ASCII, excluding the space)
 
 =item * Literal characters
 
@@ -229,6 +256,16 @@ one inside a group does not.
 Creates a new generator. C<$regex> can be a compiled regex (qr//) or a string.
 C<$length> is optional and defaults to 10 (used for fallback generation).
 
+=head3 MESSAGES
+
+=over 4
+
+=item * C<Regex pattern is required> - C<$regex> is not defined
+
+=item * A string which is not a valid regex dies with the error from Perl
+
+=back
+
 =head3 API SPECIFICATION
 
 =head4 Input
@@ -259,8 +296,6 @@ sub new {
 		regex	 => $regex_obj,
 		regex_str => "$regex",
 		length	=> $length || 10,
-		backrefs	=> {},	# Store backreferences
-		named_refs => {},	 # Store named captures
 	};
 
 	bless $self, $class;
@@ -337,6 +372,16 @@ sub _matches {
 Generates a random string matching the regex. First tries smart parsing, then
 falls back to brute force if needed. Tries up to C<$max_attempts> times
 (default 1000) before croaking.
+
+=head3 MESSAGES
+
+=over 4
+
+=item * C<Failed to generate matching string after %d attempts. Pattern: %s>
+
+=item * With the environment variable C<DEBUG_REGEX_GEN> set, a warning says why smart parsing failed
+
+=back
 
 =head3 API SPECIFICATION
 
@@ -426,6 +471,18 @@ For patterns with lookarounds, word boundaries, C<\A>, C<\z>, C<\Z>, atomic grou
 or inline flags it tries up to 1000 times to build a string which
 matches, then croaks.
 
+=head3 MESSAGES
+
+=over 4
+
+=item * C<Failed to generate matching string after 1000 attempts. Pattern: %s>
+
+=item * C<Backreference %s used before group defined>, or C<Named backreference %s used before group defined>
+
+=item * C<Unmatched [>, C<Unmatched (> or C<Quantifier '%s' without preceding element> - the pattern could not be parsed
+
+=back
+
 =head3 API SPECIFICATION
 
 =head4 Input
@@ -482,14 +539,24 @@ Parameters:
 =item * C<$unique> - If true, ensures all generated strings are unique. May return fewer
 than C<$count> strings if uniqueness cannot be achieved within reasonable attempts.
 Accepts any true value (1, 'unique', etc.)
+Up to 100 strings are generated for each one requested.
 
 =back
 
-Returns: List of generated strings
+Returns: List of generated strings, in the order they were generated.
+In scalar context, the number of strings.
 
-Dies: If count is not a positive integer
+=head3 MESSAGES
 
-Warns: If unable to generate the requested number of unique strings
+=over 4
+
+=item * C<Count must be a positive integer>
+
+=item * C<Only generated %d unique strings out of %d requested> - a warning; the strings which were found are returned
+
+=item * Any message from C<generate()>
+
+=back
 
 =head3 API SPECIFICATION
 
@@ -544,7 +611,8 @@ sub generate_many {
 
 =head2 get_seed()
 
-Gets the random seed for reproducible generation
+Gets the random seed for reproducible generation.
+Returns C<undef> if C<set_seed()> has not been called on this object.
 
 =head3 API SPECIFICATION
 
@@ -568,7 +636,20 @@ sub get_seed {
 
 =head2 set_seed($seed)
 
-Sets the random seed for reproducible generation
+Sets the random seed for reproducible generation,
+and returns the object so that calls can be chained.
+Any defined value, including 0, may be used.
+This calls C<srand()>, so it also affects every other use of Perl's random number generator.
+
+  my $str = $gen->set_seed(42)->generate();
+
+=head3 MESSAGES
+
+=over 4
+
+=item * C<Seed must be defined>
+
+=back
 
 =head3 API SPECIFICATION
 
@@ -612,6 +693,42 @@ Analyzes patterns and suggests improvements.
     print "Tips:\n";
     print "  - $_\n" for @{$suggestion->{tips}};
   }
+
+Returns C<undef> if there is nothing to suggest, otherwise a reference to a hash with these keys:
+
+=over 4
+
+=item * C<reason> - why the suggestion is made
+
+=item * C<tips> - a reference to an array of advice
+
+=item * C<pattern> - a replacement pattern, or C<undef> where none can be offered
+
+=back
+
+Only the first of these which applies is reported:
+
+=over 4
+
+=item * A very complex pattern. No replacement
+
+=item * Backreferences. No replacement
+
+=item * A range C<{n,m}> more than 10 wide. The replacement uses the midpoint
+
+=item * More than 10 alternatives. No replacement
+
+=item * A group of three single letters, such as C<(a|b|c)>. The replacement is a class, C<[abc]>
+
+=item * Lookarounds. Those at the edges are replaced by ordinary groups; for others there is no replacement
+
+=item * C<\p{L}>. The replacement is C<[A-Za-z]>
+
+=item * A run of 20 or more literal letters. No replacement
+
+=back
+
+Apart from the one for lookarounds, a replacement does not generate the same set of strings.
 
 =head3 API SPECIFICATION
 
@@ -783,10 +900,19 @@ sub suggest_simpler_pattern {
 
 Checks if a string matches the pattern without generating.
 The whole string must match: a trailing newline is not ignored.
+Returns 1 if it does, otherwise 0.
 
   if ($gen->validate('1234')) {
     print "Valid!\n";
   }
+
+=head3 MESSAGES
+
+=over 4
+
+=item * C<String must be defined>
+
+=back
 
 =head3 API SPECIFICATION
 
@@ -824,12 +950,43 @@ Returns detailed information about the pattern.
   print "Min length: $info->{min_length}\n";
   print "Has Unicode: ", $info->{features}{has_unicode} ? "Yes" : "No", "\n";
 
-C<pattern_info> analyzes a regular expression to produce a structured summary of its characteristics,
-including estimated string lengths, detected features, and an overall complexity rating.
-It first calls C<_estimate_length> to heuristically compute the minimum and maximum possible lengths of strings matching the pattern by scanning for literals,
-character classes, and quantifiers.
-It then detects the presence of advanced regex constructions such as alternation, lookahead or lookbehind assertions, named groups, and Unicode properties, storing them in a feature hash.
-Finally, it calculates a rough "complexity" classification based on pattern length and detected features-returning a hash reference that describes the regex's structure, estimated lengths, and complexity level.
+The result is a reference to a hash with these keys:
+
+=over 4
+
+=item * C<pattern> - the pattern, as a string
+
+=item * C<min_length>, C<max_length> - the shortest and longest strings which would be generated
+
+=item * C<estimated_length> - midway between the two, rounded down
+
+=item * C<features> - a reference to a hash of the flags below, each 1 or 0
+
+=item * C<complexity> - C<simple>, C<moderate>, C<complex> or C<very_complex>, from the length of the pattern and its features
+
+=back
+
+The flags are:
+
+=over 4
+
+=item * C<has_alternation>
+
+=item * C<has_backreferences>
+
+=item * C<has_lookahead>, C<has_lookbehind>
+
+=item * C<has_named_groups>
+
+=item * C<has_possessive> - possessive quantifiers
+
+=item * C<has_unicode> - Unicode properties, C<\p>
+
+=back
+
+The lengths are estimates.
+They follow the repetition counts used for generation, so C<a+> is taken to be 1 to 5 characters.
+The result is calculated once for each object, and the same reference is returned each time.
 
 =head3 API SPECIFICATION
 
@@ -878,7 +1035,7 @@ sub pattern_info {
 		has_lookahead       => ($syntax =~ /\(\?[=!]/ ? 1 : 0),
 		has_lookbehind      => ($syntax =~ /\(\?<[=!]/ ? 1 : 0),
 		has_named_groups    => ($syntax =~ /\(\?(?:P?<(?![=!])|')/ ? 1 : 0),
-		has_possessive      => ($syntax =~ /(?:[+*?]|\{\d*(?:,\d*)?\})\+/ ? 1 : 0),
+		has_possessive      => ($syntax =~ /(?:[+*?]|$braces)\+/ ? 1 : 0),
 	);
 
 	my $info = {
@@ -951,14 +1108,11 @@ sub _sequence_length {
 		}
 
 		# The same number of repetitions as _handle_quantifier chooses
-		my ($least, $most) = (1, 1);
-		if ($pattern =~ /\G([+*?])[+?]?/gc) {
-			($least, $most) = $1 eq '+' ? (1, 5) : $1 eq '*' ? (0, 5) : (0, 1);
-		} elsif ($pattern =~ /\G\{(\d+)(,(\d*))?\}[+?]?/gc) {
-			$least = $1;
-			$most = !defined($2) ? $1 : length($3) ? $3 : $1 + 4;
-		} elsif ($pattern =~ /\G\{,(\d+)\}[+?]?/gc) {
-			($least, $most) = (0, $1);
+		my ($least, $most, $length) = $self->_quantifier($pattern, pos($pattern));
+		if (defined $length) {
+			pos($pattern) += $length;
+		} else {
+			($least, $most) = (1, 1);
 		}
 
 		$min += $atom[0] * $least;
@@ -1244,8 +1398,9 @@ sub _parse_sequence {
 			});
 			$result .= $generated;
 			$i = $new_i + 1;
-		} elsif ($char =~ /[+*?]/ || $char eq '{') {
-			# Quantifier without preceding element - shouldn't happen in valid regex
+		} elsif ($char =~ /[+*?]/ || ($char eq '{' && $i == 0)) {
+			# Quantifier without preceding element - shouldn't happen in valid regex.
+			# A { further on, which is not part of a quantifier, is a literal
 			croak "$pattern: Quantifier '$char' without preceding element";
 		} else {
 			# Literal character
@@ -1272,49 +1427,40 @@ sub _backref {
 sub _handle_quantifier {
 	my ($self, $pattern, $pos, $generator) = @_;
 
-	my $next = substr($pattern, $pos + 1, 1);
-	my $end = $pos + 1;	# Last character of the quantifier
-	my $count;
+	my ($least, $most, $length) = $self->_quantifier($pattern, $pos + 1);
 
-	if ($next eq '{') {
-		$end = index($pattern, '}', $pos + 2);
-		croak "Unmatched '{' at position $pos in pattern: $pattern" if ($end == -1);
-		my $quant = substr($pattern, $pos + 2, $end - $pos - 2);
+	return ($generator->(), $pos) unless defined $least;
 
-		if ($quant =~ /^(\d+)$/) {
-			# Exact: {n}
-			$count = $1;
-		} elsif ($quant =~ /^(\d+),(\d+)$/) {
-			# Range: {n,m}
-			$count = $1 + int(rand($2 - $1 + 1));
-		} elsif ($quant =~ /^(\d+),$/) {
-			# Minimum: {n,}
-			$count = $1 + int(rand(5));
-		} else {
-			$count = 0;
-		}
-	} elsif ($next eq '+') {
-		# One or more
-		$count = 1 + int(rand(5));
-	} elsif ($next eq '*') {
-		# Zero or more
-		$count = int(rand(6));
-	} elsif ($next eq '?') {
-		# Zero or one
-		$count = rand() < 0.5 ? 1 : 0;
-	} else {
-		# No quantifier
-		return ($generator->(), $pos);
-	}
-
-	# Skip over a lazy (?) or possessive (+) modifier: they affect how a
-	# string is matched, not which whole strings can be generated
-	$end++ if substr($pattern, $end + 1, 1) =~ /^[?+]$/;
+	my $count = $least == $most ? $least : $least + int(rand($most - $least + 1));
 
 	my $result = '';
 	$result .= $generator->() for (1 .. $count);
 
-	return ($result, $end);
+	return ($result, $pos + $length);	# The last character of the quantifier
+}
+
+# If there is a quantifier at the given position, return the fewest and most repetitions to
+# generate, and its length.  Otherwise return nothing: braces which do not
+# form a quantifier are literal characters
+sub _quantifier {
+	my ($self, $pattern, $pos) = @_;
+
+	pos($pattern) = $pos;
+
+	# A lazy (?) or possessive (+) modifier affects how a string is matched,
+	# not which whole strings can be generated
+	return unless $pattern =~ /\G(?:(?<symbol>[+*?])|$braces)[?+]?/gc;
+
+	my $length = pos($pattern) - $pos;
+
+	if (defined(my $symbol = $+{symbol})) {
+		return ($symbol eq '+' ? (1, 5) : $symbol eq '*' ? (0, 5) : (0, 1), $length);
+	}
+
+	my $least = $+{min} // 0;
+	my $most = !defined($+{comma}) ? $least : length($+{max}) ? $+{max} : $least + 4;
+
+	return ($least, $most, $length);
 }
 
 sub _handle_alternation {
@@ -1420,10 +1566,6 @@ sub _random_from_class {
 
 	my @chars;
 
-	# Debugging this regex: qr/!#-'*+\\-\\.\\^_`|~0-9A-Za-z/
-	# which used to give this error: 'Argument "#" isn't numeric in range (or flop)'
-	warn "DEBUG: class = '$class', length = ", length($class) if ($ENV{DEBUG_REGEX_GEN});
-
 	# Handle negation
 	my $negate = 0;
 	if (substr($class, 0, 1) eq '^') {
@@ -1468,8 +1610,6 @@ sub _random_from_class {
 			push @chars, @{$start->{set}};
 		}
 	}
-
-	warn 'DEBUG: Final chars array has ', scalar(@chars), ' elements' if ($ENV{DEBUG_REGEX_GEN});
 
 	if ($negate) {
 		my %excluded = map { $_ => 1 } @chars;
@@ -1517,7 +1657,7 @@ sub _posix_chars {
 sub _unicode_property_char {
 	my ($self, $prop) = @_;
 	my @chars = $self->_unicode_property_chars($prop);
-	return @chars ? $chars[int(rand(@chars))] : 'X';
+	return $chars[int(rand(@chars))];	# No property has an empty list
 }
 
 sub _unicode_property_chars {
@@ -1529,7 +1669,6 @@ sub _unicode_property_chars {
 		return ('a' .. 'z', 'A' .. 'Z', map { chr($_) } ((ord'À')..ord('Ö'), ord('Ø')..ord('ö'), ord('ø')..ord('ÿ')));
 	} elsif ($prop eq 'N' || $prop eq 'Number') {
 		# Numbers
-		# return ('0' .. '9', map { chr($_) } (ord('①').. ord('⑳')));
 		return ('0' .. '9');
 	} elsif ($prop eq 'Lu' || $prop eq 'Uppercase_Letter') {
 		# Uppercase letters, skip × which is not a letter
@@ -1560,6 +1699,27 @@ sub _unicode_property_chars {
 For consistency with L<Data::Random::String>.
 
   print Data::Random::String::Matches->create_random_string(length => 3, regex => '\d{3}'), "\n";
+
+This is a class method which creates a generator and calls C<generate()> once.
+It takes named parameters, or a reference to a hash of them:
+
+=over 4
+
+=item * C<regex> - the pattern, required
+
+=item * C<length> - as for C<new()>, optional
+
+=back
+
+=head3 MESSAGES
+
+=over 4
+
+=item * C<Regex pattern is required>
+
+=item * Any message from C<new()> or C<generate()>
+
+=back
 
 =head3 API SPECIFICATION
 

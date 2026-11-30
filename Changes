@@ -10,6 +10,8 @@ Revision history for Data-Random-String-Matches
 
 	[ Bug Fixes ]
 	- Fixed random-string --unique, which had no effect
+	- Fixed {,n}, which always gave no repetitions, and quantifiers with blanks such as { 1 , 3 }
+	- Braces after other text which are not a quantifier, such as a{x}, are now literal characters
 	- suggest_simpler_pattern() no longer suggests removing lookarounds, which changed the strings
 	- suggest_simpler_pattern() notices all backreferences
 	- generate_many() now gives reproducible unique batches when a seed is set
@@ -29,6 +31,7 @@ Revision history for Data-Random-String-Matches
 	[ Documentation ]
 	- random-string now reports the version of the module, and documents the new syntax
 	- Added an API SPECIFICATION for each method
+	- Documented the messages, results and generation behaviour of each method
 
 0.05	Sun Nov 29 09:34:43 PM EST 2026
 	[ Bug Fixes ]
