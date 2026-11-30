@@ -96,8 +96,12 @@ subtest 'Version option' => sub {
 subtest 'Man option' => sub {
 	my $result = run_cli('--man');
 
-	like($result->{stdout}, qr/NAME/, 'Shows man page');
-	like($result->{stdout}, qr/SYNOPSIS/, 'Shows man page');
+	# --man goes through perldoc, so settings such as
+	# PERLDOC=-MPod::Perldoc::ToTextOverstrike can add bold and underlining
+	(my $text = $result->{stdout}) =~ s/.\x08|\e\[[0-9;]*m//g;
+
+	like($text, qr/NAME/, 'Shows man page');
+	like($text, qr/SYNOPSIS/, 'Shows man page');
 	is($result->{exit}, 0, 'Exits successfully');
 };
 
