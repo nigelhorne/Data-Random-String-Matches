@@ -10,6 +10,7 @@ Revision history for Data-Random-String-Matches
 
 	[ Bug Fixes ]
 	- Fixed random-string --unique, which had no effect
+	- Each repetition of a group is now generated separately: (a|b){3} could only give aaa or bbb
 	- Fixed {,n}, which always gave no repetitions, and quantifiers with blanks such as { 1 , 3 }
 	- Braces after other text which are not a quantifier, such as a{x}, are now literal characters
 	- suggest_simpler_pattern() no longer suggests removing lookarounds, which changed the strings

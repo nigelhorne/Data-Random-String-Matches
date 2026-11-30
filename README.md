@@ -109,7 +109,8 @@ but a pattern or group cannot start with one.
 - `\k<name>`, `\k{name}`, `\k'name'`, `\g{name}` - named backreference
 - Backreferences may be quantified, as in `(a)\1{2}`
 - Groups and alternations may be nested, an alternative may be empty, and alternation need not be within a group
-- A quantified group is generated once and then repeated, so `(a|b){3}` gives `aaa` or `bbb`
+- Each repetition of a group is generated separately, so `(a|b){3}` can give `aba`.
+A backreference to the group is to its last repetition
 - Groups in alternatives which are not chosen still take a number
 - A group which is left out captures nothing, so with `(a)?\1` it is always included
 

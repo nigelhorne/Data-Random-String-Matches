@@ -177,7 +177,8 @@ but a pattern or group cannot start with one.
 
 =item * Groups and alternations may be nested, an alternative may be empty, and alternation need not be within a group
 
-=item * A quantified group is generated once and then repeated, so C<(a|b){3}> gives C<aaa> or C<bbb>
+=item * Each repetition of a group is generated separately, so C<(a|b){3}> can give C<aba>.
+A backreference to the group is to its last repetition
 
 =item * Groups in alternatives which are not chosen still take a number
 
@@ -1364,13 +1365,22 @@ sub _parse_sequence {
 			# the number before parsing any nested groups
 			my $group_num = $is_capturing ? ++$self->{group_counter} : undef;
 
-			# The group is only generated if its quantifier uses it: one which
-			# is left out captures nothing
-			my $generated;
-			my $group = sub {
-				return $generated if defined $generated;
+			# Groups within this one are numbered from here
+			my $before = $self->{group_counter};
+			my $inner = $self->_count_captures($group_content);
+			my @inner_names = $group_content =~ /\(\?<([^\W\d]\w*)>/g;
 
-				$generated = $self->_handle_alternation($group_content);
+			# Called once for each repetition, so that each is chosen afresh.
+			# A group which is left out captures nothing
+			my $group = sub {
+				$self->{group_counter} = $before;
+
+				# Perl versions differ on whether inner captures from an earlier
+				# repetition are kept, so don't rely on them
+				delete @{$self->{backrefs}}{$before + 1 .. $before + $inner};
+				delete @{$self->{named_refs}}{@inner_names};
+
+				my $generated = $self->_handle_alternation($group_content);
 
 				# Store backreference if capturing
 				if ($is_capturing) {
@@ -1386,8 +1396,8 @@ sub _parse_sequence {
 			# Handle quantifier after group
 			my ($final_generated, $new_i) = $self->_handle_quantifier($pattern, $end, $group);
 
-			# Any groups within an unused group still take a number
-			$self->{group_counter} += $self->_count_captures($group_content) unless defined $generated;
+			# The groups within take their numbers however often this one was used
+			$self->{group_counter} = $before + $inner;
 			$result .= $final_generated;
 			$i = $new_i + 1;
 		} elsif ($char eq '.') {

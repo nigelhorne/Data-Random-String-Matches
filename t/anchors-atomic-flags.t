@@ -35,7 +35,7 @@ check(qr/(?:\Aa|b)c\z/, 'ac', 'bc');
 
 # Atomic groups
 check(qr/(?>ab)c/, 'abc');
-check(qr/(?>a|b){2}/, 'aa', 'bb');
+check(qr/(?>a|b){2}/, 'aa', 'ab', 'ba', 'bb');
 check(qr/x(?>a+)b/, map { 'x' . ('a' x $_) . 'b' } 1 .. 5);
 check(qr/(?>a|ab)c/, 'ac');
 check(qr/(?>(a))\1/, 'aa');
