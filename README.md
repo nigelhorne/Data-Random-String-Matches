@@ -151,18 +151,57 @@ one inside a group does not.
 
 ## Methods
 
-### New($Regex, $Length)
+### new($regex, $length)
 
 Creates a new generator. `$regex` can be a compiled regex (qr//) or a string.
 `$length` is optional and defaults to 10 (used for fallback generation).
 
-### Generate($Max\_Attempts)
+#### API SPECIFICATION
+
+##### Input
+
+```perl
+# Compatible with Params::Validate::Strict:
+{
+    regex  => { type => [ 'string', 'regex' ] },
+    length => { type => 'integer', min => 1, optional => 1, default => 10 },
+}
+# Passed by position: new($regex, $length)
+```
+
+##### Output
+
+```perl
+# Compatible with Return::Set:
+{ type => 'object', isa => 'Data::Random::String::Matches' }
+```
+
+### generate($max\_attempts)
 
 Generates a random string matching the regex. First tries smart parsing, then
 falls back to brute force if needed. Tries up to `$max_attempts` times
 (default 1000) before croaking.
 
-### Generate\_Smart()
+#### API SPECIFICATION
+
+##### Input
+
+```perl
+# Compatible with Params::Validate::Strict:
+{
+    max_attempts => { type => 'integer', min => 1, optional => 1, default => 1000 },
+}
+# Passed by position
+```
+
+##### Output
+
+```perl
+# Compatible with Return::Set:
+{ type => 'string' }
+```
+
+### generate\_smart()
 
 Parses the regex and builds a matching string directly. Faster and more reliable
 than brute force, but may not handle all edge cases.
@@ -172,7 +211,23 @@ For patterns with lookarounds, word boundaries, `\A`, `\z`, `\Z`, atomic groups
 or inline flags it tries up to 1000 times to build a string which
 matches, then croaks.
 
-### Generate\_Many($Count, $Unique)
+#### API SPECIFICATION
+
+##### Input
+
+```perl
+# Compatible with Params::Validate::Strict:
+{}
+```
+
+##### Output
+
+```perl
+# Compatible with Return::Set:
+{ type => 'string' }
+```
+
+### generate\_many($count, $unique)
 
 Generates multiple random strings matching the regex.
 
@@ -199,15 +254,71 @@ Dies: If count is not a positive integer
 
 Warns: If unable to generate the requested number of unique strings
 
-### Get\_Seed()
+#### API SPECIFICATION
+
+##### Input
+
+```perl
+# Compatible with Params::Validate::Strict:
+{
+    count  => { type => 'integer', min => 1 },
+    unique => { type => 'boolean', optional => 1, default => 0 },
+}
+# Passed by position
+```
+
+##### Output
+
+```perl
+# Compatible with Return::Set:
+# Returned as a list: this describes [ $gen->generate_many($count) ]
+{ type => 'arrayref', element_type => 'string' }
+```
+
+### get\_seed()
 
 Gets the random seed for reproducible generation
 
-### Set\_Seed($Seed)
+#### API SPECIFICATION
+
+##### Input
+
+```perl
+# Compatible with Params::Validate::Strict:
+{}
+```
+
+##### Output
+
+```perl
+# Compatible with Return::Set:
+{ type => 'integer', optional => 1 }  # undef until set_seed() is called
+```
+
+### set\_seed($seed)
 
 Sets the random seed for reproducible generation
 
-### Suggest\_Simpler\_Pattern()
+#### API SPECIFICATION
+
+##### Input
+
+```perl
+# Compatible with Params::Validate::Strict:
+{
+    seed => { type => 'integer' },
+}
+# set_seed($seed), set_seed(seed => $seed) or set_seed({ seed => $seed })
+```
+
+##### Output
+
+```perl
+# Compatible with Return::Set:
+{ type => 'object', isa => 'Data::Random::String::Matches' }  # for chaining
+```
+
+### suggest\_simpler\_pattern()
 
 Analyzes patterns and suggests improvements.
 
@@ -222,9 +333,34 @@ if ($suggestion) {
 }
 ```
 
-### Validate($String)
+#### API SPECIFICATION
+
+##### Input
+
+```perl
+# Compatible with Params::Validate::Strict:
+{}
+```
+
+##### Output
+
+```perl
+# Compatible with Return::Set:
+# undef if there is nothing to suggest, otherwise
+{
+    type   => 'hashref',
+    schema => {
+        pattern => { type => 'string', optional => 1 },  # may be undef
+        reason  => { type => 'string' },
+        tips    => { type => 'arrayref' },
+    },
+}
+```
+
+### validate($string)
 
 Checks if a string matches the pattern without generating.
+The whole string must match: a trailing newline is not ignored.
 
 ```
 if ($gen->validate('1234')) {
@@ -232,7 +368,26 @@ if ($gen->validate('1234')) {
 }
 ```
 
-### Pattern\_Info()
+#### API SPECIFICATION
+
+##### Input
+
+```perl
+# Compatible with Params::Validate::Strict:
+{
+    string => { type => 'string' },
+}
+# validate($string), validate(string => $string) or validate({ string => $string })
+```
+
+##### Output
+
+```perl
+# Compatible with Return::Set:
+{ type => 'boolean' }
+```
+
+### pattern\_info()
 
 Returns detailed information about the pattern.
 
@@ -250,12 +405,58 @@ character classes, and quantifiers.
 It then detects the presence of advanced regex constructions such as alternation, lookahead or lookbehind assertions, named groups, and Unicode properties, storing them in a feature hash.
 Finally, it calculates a rough "complexity" classification based on pattern length and detected features-returning a hash reference that describes the regex's structure, estimated lengths, and complexity level.
 
-### Create\_Random\_String
+#### API SPECIFICATION
+
+##### Input
+
+```perl
+# Compatible with Params::Validate::Strict:
+{}
+```
+
+##### Output
+
+```perl
+# Compatible with Return::Set:
+{
+    type   => 'hashref',
+    schema => {
+        pattern          => { type => 'string' },
+        min_length       => { type => 'integer' },
+        max_length       => { type => 'integer' },
+        estimated_length => { type => 'integer' },
+        features         => { type => 'hashref' },  # has_* booleans
+        complexity       => { type => 'string', memberof => [ 'simple', 'moderate', 'complex', 'very_complex' ] },
+    },
+}
+```
+
+### create\_random\_string
 
 For consistency with [Data::Random::String](https://metacpan.org/pod/Data%3A%3ARandom%3A%3AString).
 
 ```perl
 print Data::Random::String::Matches->create_random_string(length => 3, regex => '\d{3}'), "\n";
+```
+
+#### API SPECIFICATION
+
+##### Input
+
+```perl
+# Compatible with Params::Validate::Strict:
+{
+    regex  => { type => [ 'string', 'regex' ] },
+    length => { type => 'integer', min => 1, optional => 1, default => 10 },
+}
+# Class method: named parameters or a hash reference
+```
+
+##### Output
+
+```perl
+# Compatible with Return::Set:
+{ type => 'string' }
 ```
 
 ## Author

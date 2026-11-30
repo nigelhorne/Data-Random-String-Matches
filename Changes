@@ -1,15 +1,23 @@
 Revision history for Data-Random-String-Matches
 
-0.06
-	[ Bug Fixes ]
-	- Lazy quantifiers are now supported
+0.06	2026-11-30
+	[ Enhancements ]
+	- Added support for lazy quantifiers, such as a+?
 	- Backreferences may now be quantified
-	- Fixed backreferences to groups which were left out, e.g. (a)?\1
 	- Added support for \S, \b, \B, \x and POSIX classes
-	- Added support for \A, \z, atomic groups and inline flags such as (?i)
-	- Added support for \Z, \k{name} and \g{name}
-	- Added support for \g1, \g{1}, \g{-1} and \k'name'
+	- Added support for \A, \z, \Z, atomic groups and inline flags such as (?i)
+	- Added support for \k{name}, \g{name}, \g1, \g{1}, \g{-1} and \k'name'
+
+	[ Bug Fixes ]
+	- Fixed backreferences to groups which were left out, e.g. (a)?\1
 	- Fixed character classes and groups containing \\], brackets or a leading ]
+	- Fixed \D and \W within a class, ranges with escaped ends such as [\x41-\x43] and [^\S]
+	- Fixed ^ following an inline flag, e.g. (?i)^abc
+	- validate() no longer accepts an unwanted trailing newline
+	- generate_many() now rejects counts which are not whole numbers
+
+	[ Documentation ]
+	- Added an API SPECIFICATION for each method
 
 0.05	Sun Nov 29 09:34:43 PM EST 2026
 	[ Bug Fixes ]

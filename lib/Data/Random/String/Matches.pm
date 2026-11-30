@@ -229,6 +229,22 @@ one inside a group does not.
 Creates a new generator. C<$regex> can be a compiled regex (qr//) or a string.
 C<$length> is optional and defaults to 10 (used for fallback generation).
 
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    # Compatible with Params::Validate::Strict:
+    {
+        regex  => { type => [ 'string', 'regex' ] },
+        length => { type => 'integer', min => 1, optional => 1, default => 10 },
+    }
+    # Passed by position: new($regex, $length)
+
+=head4 Output
+
+    # Compatible with Return::Set:
+    { type => 'object', isa => 'Data::Random::String::Matches' }
+
 =cut
 
 sub new {
@@ -310,9 +326,10 @@ sub _matches {
 
 	my $regex = $self->{full_regex};
 
-	return $string =~ /^$regex$/ unless $self->{has_assertion};
+	# \A and \z rather than ^ and $, which would allow a trailing newline
+	return $string =~ /\A$regex\z/ unless $self->{has_assertion};
 
-	return $string =~ /^$regex$/ && $string =~ $self->{regex};
+	return $string =~ /\A$regex\z/ && $string =~ $self->{regex};
 }
 
 =head2 generate($max_attempts)
@@ -320,6 +337,21 @@ sub _matches {
 Generates a random string matching the regex. First tries smart parsing, then
 falls back to brute force if needed. Tries up to C<$max_attempts> times
 (default 1000) before croaking.
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    # Compatible with Params::Validate::Strict:
+    {
+        max_attempts => { type => 'integer', min => 1, optional => 1, default => 1000 },
+    }
+    # Passed by position
+
+=head4 Output
+
+    # Compatible with Return::Set:
+    { type => 'string' }
 
 =cut
 
@@ -394,6 +426,18 @@ For patterns with lookarounds, word boundaries, C<\A>, C<\z>, C<\Z>, atomic grou
 or inline flags it tries up to 1000 times to build a string which
 matches, then croaks.
 
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    # Compatible with Params::Validate::Strict:
+    {}
+
+=head4 Output
+
+    # Compatible with Return::Set:
+    { type => 'string' }
+
 =cut
 
 sub generate_smart {
@@ -447,12 +491,29 @@ Dies: If count is not a positive integer
 
 Warns: If unable to generate the requested number of unique strings
 
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    # Compatible with Params::Validate::Strict:
+    {
+        count  => { type => 'integer', min => 1 },
+        unique => { type => 'boolean', optional => 1, default => 0 },
+    }
+    # Passed by position
+
+=head4 Output
+
+    # Compatible with Return::Set:
+    # Returned as a list: this describes [ $gen->generate_many($count) ]
+    { type => 'arrayref', element_type => 'string' }
+
 =cut
 
 sub generate_many {
 	my ($self, $count, $unique) = @_;
 
-	croak 'Count must be a positive integer' unless defined $count && $count > 0;
+	croak 'Count must be a positive integer' unless defined $count && $count =~ /\A[0-9]+\z/ && $count > 0;
 
 	my @results;
 
@@ -485,6 +546,18 @@ sub generate_many {
 
 Gets the random seed for reproducible generation
 
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    # Compatible with Params::Validate::Strict:
+    {}
+
+=head4 Output
+
+    # Compatible with Return::Set:
+    { type => 'integer', optional => 1 }  # undef until set_seed() is called
+
 =cut
 
 sub get_seed {
@@ -496,6 +569,21 @@ sub get_seed {
 =head2 set_seed($seed)
 
 Sets the random seed for reproducible generation
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    # Compatible with Params::Validate::Strict:
+    {
+        seed => { type => 'integer' },
+    }
+    # set_seed($seed), set_seed(seed => $seed) or set_seed({ seed => $seed })
+
+=head4 Output
+
+    # Compatible with Return::Set:
+    { type => 'object', isa => 'Data::Random::String::Matches' }  # for chaining
 
 =cut
 
@@ -524,6 +612,26 @@ Analyzes patterns and suggests improvements.
     print "Tips:\n";
     print "  - $_\n" for @{$suggestion->{tips}};
   }
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    # Compatible with Params::Validate::Strict:
+    {}
+
+=head4 Output
+
+    # Compatible with Return::Set:
+    # undef if there is nothing to suggest, otherwise
+    {
+        type   => 'hashref',
+        schema => {
+            pattern => { type => 'string', optional => 1 },  # may be undef
+            reason  => { type => 'string' },
+            tips    => { type => 'arrayref' },
+        },
+    }
 
 =cut
 
@@ -660,10 +768,26 @@ sub suggest_simpler_pattern {
 =head2 validate($string)
 
 Checks if a string matches the pattern without generating.
+The whole string must match: a trailing newline is not ignored.
 
   if ($gen->validate('1234')) {
     print "Valid!\n";
   }
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    # Compatible with Params::Validate::Strict:
+    {
+        string => { type => 'string' },
+    }
+    # validate($string), validate(string => $string) or validate({ string => $string })
+
+=head4 Output
+
+    # Compatible with Return::Set:
+    { type => 'boolean' }
 
 =cut
 
@@ -674,7 +798,7 @@ sub validate {
 
 	croak('String must be defined') unless defined $string;
 
-	return $self->_matches($string);
+	return $self->_matches($string) ? 1 : 0;
 }
 
 =head2 pattern_info()
@@ -692,6 +816,28 @@ It first calls C<_estimate_length> to heuristically compute the minimum and maxi
 character classes, and quantifiers.
 It then detects the presence of advanced regex constructions such as alternation, lookahead or lookbehind assertions, named groups, and Unicode properties, storing them in a feature hash.
 Finally, it calculates a rough "complexity" classification based on pattern length and detected features-returning a hash reference that describes the regex's structure, estimated lengths, and complexity level.
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    # Compatible with Params::Validate::Strict:
+    {}
+
+=head4 Output
+
+    # Compatible with Return::Set:
+    {
+        type   => 'hashref',
+        schema => {
+            pattern          => { type => 'string' },
+            min_length       => { type => 'integer' },
+            max_length       => { type => 'integer' },
+            estimated_length => { type => 'integer' },
+            features         => { type => 'hashref' },  # has_* booleans
+            complexity       => { type => 'string', memberof => [ 'simple', 'moderate', 'complex', 'very_complex' ] },
+        },
+    }
 
 =cut
 
@@ -1340,6 +1486,22 @@ sub _unicode_property_chars {
 For consistency with L<Data::Random::String>.
 
   print Data::Random::String::Matches->create_random_string(length => 3, regex => '\d{3}'), "\n";
+
+=head3 API SPECIFICATION
+
+=head4 Input
+
+    # Compatible with Params::Validate::Strict:
+    {
+        regex  => { type => [ 'string', 'regex' ] },
+        length => { type => 'integer', min => 1, optional => 1, default => 10 },
+    }
+    # Class method: named parameters or a hash reference
+
+=head4 Output
+
+    # Compatible with Return::Set:
+    { type => 'string' }
 
 =cut
 

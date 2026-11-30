@@ -25,6 +25,11 @@ jobs:
           - ubuntu-latest
           - windows-latest
         perl: ['5.40', '5.38', '5.36', '5.34', '5.32', '5.30', '5.28', '5.22']
+        exclude:
+          # Compiled modules such as Win32::Process fail to load on this build:
+          # "loadable library and perl binaries are mismatched"
+          - os: windows-latest
+            perl: '5.40'
     name: Perl ${{ matrix.perl }} on ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
