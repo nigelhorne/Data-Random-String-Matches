@@ -40,7 +40,7 @@ Data::Random::String::Matches - Generate random strings matching a regex
 
     # Combined
     $gen = Data::Random::String::Matches->new(
-            qr/(?<prefix>\p{Lu}{2})\d++\k<prefix>(?=[A-Z])/
+        qr/(?<prefix>\p{Lu}{2})\d++\k<prefix>(?=[A-Z])/
     );
 
     # Consistency with Legacy software
