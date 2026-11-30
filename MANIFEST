@@ -21,6 +21,7 @@ t/end-and-named-refs.t
 t/eof.t
 t/eol.t
 t/escapes-posix.t
+t/g-backrefs.t
 t/generate-many.t
 t/generate.t
 t/groups-alternation.t

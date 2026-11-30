@@ -150,7 +150,9 @@ a wide range of regex features.
 
 =item * C<\1> to C<\9> - backreferences, with groups numbered by their opening parenthesis
 
-=item * C<\k<name>>, C<\k{name}>, C<\g{name}> - named backreference
+=item * C<\g1>, C<\g{1}> - backreferences, and C<\g{-1}> counting back from the latest group
+
+=item * C<\k<name>>, C<\k{name}>, C<\k'name'>, C<\g{name}> - named backreference
 
 =item * Backreferences may be quantified, as in C<(a)\1{2}>
 
@@ -706,7 +708,7 @@ sub pattern_info {
 	# Detect pattern features
 	my %features = (
 		has_alternation     => ($pattern =~ /\|/ ? 1 : 0),
-		has_backreferences  => ($pattern =~ /(\\[1-9]|\\k[<{]|\\g\{)/ ? 1 : 0),
+		has_backreferences  => ($pattern =~ /(\\[1-9]|\\k[<{']|\\g[{\d-])/ ? 1 : 0),
 		has_unicode         => ($pattern =~ /\\p\{/ ? 1 : 0),
 		has_lookahead       => ($pattern =~ /\(\?[=!]/ ? 1 : 0),
 		has_lookbehind      => ($pattern =~ /\(\?<[=!]/ ? 1 : 0),
@@ -826,17 +828,28 @@ sub _parse_sequence {
 			$i++;
 			my $next = substr($pattern, $i, 1);
 
-			if ($next =~ /[1-9]/) {
-				# Backreference
-				my $ref_num = $next;
-				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $i, sub {
-					$self->_backref($self->{backrefs}, $ref_num, "Backreference \\$ref_num");
+			if ($next =~ /[1-9]/
+			    || ($next eq 'g' && substr($pattern, $i+1) =~ /^(\{\s*(-?\d+)\s*\}|(-?\d+))/)) {
+				# Numbered backreference \1, \g1, \g{1} or \g{-1}
+				my ($ref_num, $end) = ($next, $i);
+				if ($next eq 'g') {
+					$ref_num = defined($2) ? $2 : $3;
+					$end += length($1);
+				}
+				my $description = 'Backreference \\' . substr($pattern, $i, $end - $i + 1);
+
+				# A negative number counts back from the last group opened
+				$ref_num += $self->{group_counter} + 1 if $ref_num < 0;
+
+				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $end, sub {
+					$self->_backref($self->{backrefs}, $ref_num, $description);
 				});
 				$result .= $generated;
 				$i = $new_i;
 			} elsif (($next eq 'k' && substr($pattern, $i+1) =~ /^(<\s*([^\W\d]\w*)\s*>|\{\s*([^\W\d]\w*)\s*\})/)
-			    || ($next eq 'g' && substr($pattern, $i+1) =~ /^(\{\s*()([^\W\d]\w*)\s*\})/)) {
-				# Named backreference \k<name>, \k{name} or \g{name}
+			    || ($next eq 'g' && substr($pattern, $i+1) =~ /^(\{\s*()([^\W\d]\w*)\s*\})/)
+			    || ($next eq 'k' && substr($pattern, $i+1) =~ /^('()([^\W\d]\w*)')/)) {
+				# Backreference by name, in angle brackets, braces or quotes
 				my $end = $i + length($1);
 				my $name = $2 || $3;
 				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $end, sub {

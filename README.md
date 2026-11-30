@@ -97,7 +97,8 @@ a wide range of regex features.
 - `|` - alternation (e.g., `cat|dog|bird`)
 - `(?<name`...)> - named capturing group
 - `\1` to `\9` - backreferences, with groups numbered by their opening parenthesis
-- `\k<name>`, `\k{name}`, `\g{name}` - named backreference
+- `\g1`, `\g{1}` - backreferences, and `\g{-1}` counting back from the latest group
+- `\k<name>`, `\k{name}`, `\k'name'`, `\g{name}` - named backreference
 - Backreferences may be quantified, as in `(a)\1{2}`
 
 ### Lookaheads and Lookbehinds
