@@ -851,14 +851,13 @@ sub _parse_sequence {
 				});
 				$result .= $generated;
 				$i = $new_i;
-			} elsif ($next eq 't') {
-				$result .= "\t";
-			} elsif ($next eq 'n') {
-				$result .= "\n";
-			} elsif ($next eq 'r') {
-				$result .= "\r";
 			} else {
-				$result .= $next;
+				# \t, \n, \r or an escaped literal
+				my %controls = (t => "\t", n => "\n", r => "\r");
+				my $literal = exists($controls{$next}) ? $controls{$next} : $next;
+				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $i, sub { $literal });
+				$result .= $generated;
+				$i = $new_i;
 			}
 			$i++;
 		} elsif ($char eq '[') {
@@ -953,15 +952,11 @@ sub _parse_sequence {
 		} elsif ($char =~ /[+*?]/ || $char eq '{') {
 			# Quantifier without preceding element - shouldn't happen in valid regex
 			croak "$pattern: Quantifier '$char' without preceding element";
-		} elsif ($char =~ /[\w ]/) {
+		} else {
 			# Literal character
 			my ($generated, $new_i) = $self->_handle_quantifier($pattern, $i, sub { $char });
 			$result .= $generated;
 			$i = $new_i + 1;
-		} else {
-			# Other literal characters
-			$result .= $char;
-			$i++;
 		}
 	}
 
@@ -1289,7 +1284,7 @@ Nigel Horne, C<< <njh at nigelhorne.com> >>
 
 =over 4
 
-=item * Test coverage report: L<https://nigelhorne.github.io/Data-Random-String-Matches/coverage/>
+=item * L<Test Dashboard|https://nigelhorne.github.io/Data-Random-String-Matches/coverage/>
 
 =item * L<String::Random>
 

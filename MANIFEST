@@ -21,6 +21,7 @@ t/eol.t
 t/generate-many.t
 t/generate.t
 t/groups-alternation.t
+t/literal-quantifiers.t
 t/lookarounds.t
 t/pod-cm.t
 t/pod-synopsis.t

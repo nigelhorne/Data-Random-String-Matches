@@ -251,7 +251,7 @@ Nigel Horne, `<njh at nigelhorne.com>`
 
 ## See Also
 
-- Test coverage report: [https://nigelhorne.github.io/Data-Random-String-Matches/coverage/](https://nigelhorne.github.io/Data-Random-String-Matches/coverage/)
+- [Test Dashboard](https://nigelhorne.github.io/Data-Random-String-Matches/coverage/)
 - [String::Random](https://metacpan.org/pod/String%3A%3ARandom)
 - [Regexp::Genex](https://metacpan.org/pod/Regexp%3A%3AGenex)
 
