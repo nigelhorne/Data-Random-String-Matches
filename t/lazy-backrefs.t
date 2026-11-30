@@ -46,4 +46,29 @@ check(qr/(a)\1+?b/, map { ('a' x $_) . 'b' } 2 .. 6);
 check(qr/(a)\1{2}+b/, 'aaab');
 check(qr/(?<n>a)\k<n>??b/, 'ab', 'aab');
 
+# A backreference to a group which was left out cannot match
+check(qr/(a)?\1/, 'aa');
+check(qr/(a)*\1b/, map { ('a' x $_) . 'b' } 2 .. 6);
+check(qr/(a){0,1}\1/, 'aa');
+check(qr/(?<n>a)?\k<n>/, 'aa');
+check(qr/((a))?\2/, 'aa');
+check(qr/(?:(a))?\1/, 'aa');
+check(qr/(?:(a)|b)\1/, 'aa');
+
+# Unless the backreference is optional or left out too
+check(qr/(a)?\1?/, '', 'a', 'aa');
+check(qr/x(a)?(?:\1b)?/, 'x', 'xa', 'xaab');
+check(qr/(a)?(?:\1)?c/, 'c', 'ac', 'aac');
+
+# An empty group is not the same as one which was left out
+check(qr/(a?)\1b/, 'b', 'aab');
+
+# Groups after one which was left out keep their numbers
+check(qr/(?:(x)(y))?(z)\3/, 'zz', 'xyzz');
+
+# A backreference which can never be satisfied is still an error
+for my $method ('generate', 'generate_smart') {
+	dies_ok { Data::Random::String::Matches->new(qr/(a){0}\1/)->$method() } "$method dies when the group is never used";
+}
+
 done_testing();

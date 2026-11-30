@@ -311,14 +311,14 @@ sub generate {
 
 	my $length = $self->{length};
 
-	# First try the smart approach.  Lookarounds are satisfied by trying
-	# again until a candidate matches
-	my $smart_attempts = $self->{has_lookaround} ? ($max_attempts || 1) : 1;
+	# First try the smart approach.  Lookarounds, and backreferences to
+	# groups which were left out, are satisfied by trying again
 	my $str;
 
-	for (1 .. $smart_attempts) {
+	for (1 .. ($max_attempts || 1)) {
 		$str = eval { $self->_build_from_pattern() };
 		return $str if defined $str && $self->_matches($str);
+		last unless $self->{has_lookaround} || $self->{unset_backref};
 	}
 
 	# If smart approach failed, show warning in debug mode
@@ -370,6 +370,8 @@ sub _random_string_smart {
 
 Parses the regex and builds a matching string directly. Faster and more reliable
 than brute force, but may not handle all edge cases.
+A backreference to a group which was left out, as can happen with C<(a)?\1>,
+cannot match, so it tries again, up to 1000 times.
 For patterns with lookarounds it tries up to 1000 times to build a string which
 matches, then croaks.
 
@@ -378,14 +380,21 @@ matches, then croaks.
 sub generate_smart {
 	my $self = $_[0];
 
-	return $self->_build_from_pattern() unless $self->{has_lookaround};
-
 	my $max_attempts = 1000;
+	my $error;
+
 	for (1 .. $max_attempts) {
-		my $str = $self->_build_from_pattern();
-		return $str if $self->_matches($str);
+		my $str = eval { $self->_build_from_pattern() };
+		if (defined $str) {
+			return $str if !$self->{has_lookaround} || $self->_matches($str);
+			undef $error;
+		} else {
+			$error = $@;
+			die $error unless $self->{unset_backref};
+		}
 	}
 
+	die $error if $error;
 	croak "Failed to generate matching string after $max_attempts attempts. Pattern: $self->{regex_str}";
 }
 
@@ -780,6 +789,7 @@ sub _build_from_pattern {
 	$self->{backrefs} = {};
 	$self->{named_refs} = {};
 	$self->{group_counter} = 0;
+	$self->{unset_backref} = 0;
 
 	return $self->_handle_alternation($self->{parse_str});
 }
@@ -802,16 +812,18 @@ sub _parse_sequence {
 			if ($next =~ /[1-9]/) {
 				# Backreference
 				my $ref_num = $next;
-				croak "Backreference \\$ref_num used before group defined" unless exists $self->{backrefs}{$ref_num};
-				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $i, sub { $self->{backrefs}{$ref_num} });
+				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $i, sub {
+					$self->_backref($self->{backrefs}, $ref_num, "Backreference \\$ref_num");
+				});
 				$result .= $generated;
 				$i = $new_i;
 			} elsif ($next eq 'k' && substr($pattern, $i+1, 1) eq '<') {
 				# Named backreference \k<name>
 				my $end = index($pattern, '>', $i+2);
 				my $name = substr($pattern, $i+2, $end-$i-2);
-				croak "Named backreference \\k<$name> used before group defined" unless exists $self->{named_refs}{$name};
-				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $end, sub { $self->{named_refs}{$name} });
+				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $end, sub {
+					$self->_backref($self->{named_refs}, $name, "Named backreference \\k<$name>");
+				});
 				$result .= $generated;
 				$i = $new_i;
 			} elsif ($next eq 'p' && substr($pattern, $i+1, 1) eq '{') {
@@ -927,19 +939,30 @@ sub _parse_sequence {
 			# the number before parsing any nested groups
 			my $group_num = $is_capturing ? ++$self->{group_counter} : undef;
 
-			my $generated = $self->_handle_alternation($group_content);
+			# The group is only generated if its quantifier uses it: one which
+			# is left out captures nothing
+			my $generated;
+			my $group = sub {
+				return $generated if defined $generated;
 
-			# Store backreference if capturing
-			if ($is_capturing) {
-				$self->{backrefs}{$group_num} = $generated;
+				$generated = $self->_handle_alternation($group_content);
 
-				if (defined $group_name) {
-					$self->{named_refs}{$group_name} = $generated;
+				# Store backreference if capturing
+				if ($is_capturing) {
+					$self->{backrefs}{$group_num} = $generated;
+
+					if (defined $group_name) {
+						$self->{named_refs}{$group_name} = $generated;
+					}
 				}
-			}
+				return $generated;
+			};
 
 			# Handle quantifier after group
-			my ($final_generated, $new_i) = $self->_handle_quantifier($pattern, $end, sub { $generated });
+			my ($final_generated, $new_i) = $self->_handle_quantifier($pattern, $end, $group);
+
+			# Any groups within an unused group still take a number
+			$self->{group_counter} += $self->_count_captures($group_content) unless defined $generated;
 			$result .= $final_generated;
 			$i = $new_i + 1;
 		} elsif ($char eq '.') {
@@ -962,6 +985,17 @@ sub _parse_sequence {
 	}
 
 	return $result;
+}
+
+# The text captured by an earlier group.  There is none if the group was
+# left out, in which case the caller needs to try again
+sub _backref {
+	my ($self, $refs, $key, $description) = @_;
+
+	return $refs->{$key} if exists $refs->{$key};
+
+	$self->{unset_backref} = 1;
+	croak "$description used before group defined";
 }
 
 sub _handle_quantifier {

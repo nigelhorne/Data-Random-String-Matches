@@ -158,6 +158,8 @@ falls back to brute force if needed. Tries up to `$max_attempts` times
 
 Parses the regex and builds a matching string directly. Faster and more reliable
 than brute force, but may not handle all edge cases.
+A backreference to a group which was left out, as can happen with `(a)?\1`,
+cannot match, so it tries again, up to 1000 times.
 For patterns with lookarounds it tries up to 1000 times to build a string which
 matches, then croaks.
 
