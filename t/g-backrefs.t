@@ -29,7 +29,12 @@ sub check {
 # Absolute
 check(qr/(a)\g1/, 'aa');
 check(qr/(a)\g{1}/, 'aa');
-check(qr/(a)\g{ 1 }/, 'aa');
+SKIP: {
+	# Older Perls reject this when compiling, so build the regex at run time
+	skip 'Spaces within \\g{} need Perl 5.34', 2 unless $] >= 5.034;
+	my $spaced = '(a)\\g{ 1 }';
+	check(qr/$spaced/, 'aa');
+}
 check(qr/([ab])(c)\g1\g{2}/, 'acac', 'bcbc');
 check(qr/(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\g10\g{10}/, 'abcdefghijjj');
 
