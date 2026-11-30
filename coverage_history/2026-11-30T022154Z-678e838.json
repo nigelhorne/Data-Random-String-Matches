@@ -1,0 +1,589 @@
+{
+   "runs" : [
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005439.07105,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "-e",
+         "start" : 1796005423.13562,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005423.28003,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "-e",
+         "start" : 1796005423.27987,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005423.58975,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/30-basics.t",
+         "start" : 1796005423.5366,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005424.06333,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/40-advanced.t",
+         "start" : 1796005423.99989,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005424.55095,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/advanced-features.t",
+         "start" : 1796005424.48381,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005425.0409,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/advanced_regex.t",
+         "start" : 1796005424.97743,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005434.26427,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/cli.t",
+         "start" : 1796005425.47483,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005425.67232,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005425.67163,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005426.03959,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005426.03863,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005426.40615,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005426.40509,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005426.77295,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005426.772,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005427.15718,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005427.14574,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005427.53309,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005427.52151,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005427.89851,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005427.89792,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005428.49013,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005428.26511,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005428.45335,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "/opt/hostedtoolcache/perl/5.40.5/x64/bin/perldoc",
+         "start" : 1796005428.41727,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005428.86492,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005428.86433,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005429.24187,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005429.23048,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005429.61258,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005429.61189,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005429.98359,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005429.9825,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005430.34699,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005430.34621,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005430.71362,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005430.71187,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005431.08271,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005431.08108,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005431.45,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005431.44915,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005431.81608,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005431.81515,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005432.18054,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005432.17971,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005432.54869,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005432.54802,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005432.91332,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005432.91254,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005433.27937,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005433.27837,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005433.64729,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005433.64646,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005434.09464,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "bin/random-string",
+         "start" : 1796005434.01293,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005434.53861,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/comment-spelling.t",
+         "start" : 1796005434.53832,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005434.7724,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/eof.t",
+         "start" : 1796005434.77213,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005435.00367,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/eol.t",
+         "start" : 1796005435.00339,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005436.36964,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/generate-many.t",
+         "start" : 1796005435.25988,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005436.81278,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/generate.t",
+         "start" : 1796005436.79065,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005437.17586,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/pod-cm.t",
+         "start" : 1796005437.17558,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005437.40934,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/pod-synopsis.t",
+         "start" : 1796005437.40905,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005437.64098,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/pod.t",
+         "start" : 1796005437.64069,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005437.94633,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/rfc6265.t",
+         "start" : 1796005437.89549,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005438.38383,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/suggest.t",
+         "start" : 1796005438.35904,
+         "version" : "0.04"
+      },
+      {
+         "OS" : "linux",
+         "abstract" : "Generate random strings matching a regex",
+         "dir" : "/home/runner/work/Data-Random-String-Matches/Data-Random-String-Matches",
+         "finish" : 1796005438.85672,
+         "name" : "Data-Random-String-Matches",
+         "perl" : "5.40.5",
+         "run" : "t/utility_methods.t",
+         "start" : 1796005438.79486,
+         "version" : "0.04"
+      }
+   ],
+   "summary" : {
+      "/opt/hostedtoolcache/perl/5.40.5/x64/bin/perldoc" : {
+         "branch" : {
+            "covered" : 2,
+            "error" : 2,
+            "percentage" : 50,
+            "total" : 4,
+            "uncoverable" : 0
+         },
+         "statement" : {
+            "covered" : 8,
+            "percentage" : 100,
+            "total" : 8
+         },
+         "subroutine" : {
+            "covered" : 2,
+            "percentage" : 100,
+            "total" : 2
+         },
+         "total" : {
+            "covered" : 12,
+            "error" : 2,
+            "percentage" : 85.7142857142857,
+            "total" : 14,
+            "uncoverable" : 0
+         }
+      },
+      "Total" : {
+         "branch" : {
+            "covered" : 248,
+            "error" : 46,
+            "percentage" : 84.3537414965986,
+            "total" : 294,
+            "uncoverable" : 0
+         },
+         "condition" : {
+            "covered" : 77,
+            "error" : 46,
+            "percentage" : 62.6016260162602,
+            "total" : 123,
+            "uncoverable" : 0
+         },
+         "statement" : {
+            "covered" : 479,
+            "error" : 25,
+            "percentage" : 95.0396825396825,
+            "total" : 504
+         },
+         "subroutine" : {
+            "covered" : 46,
+            "percentage" : 100,
+            "total" : 46
+         },
+         "total" : {
+            "covered" : 850,
+            "error" : 117,
+            "percentage" : 87.9007238883144,
+            "total" : 967,
+            "uncoverable" : 0
+         }
+      },
+      "bin/random-string" : {
+         "branch" : {
+            "covered" : 20,
+            "error" : 2,
+            "percentage" : 90.9090909090909,
+            "total" : 22,
+            "uncoverable" : 0
+         },
+         "statement" : {
+            "covered" : 50,
+            "error" : 1,
+            "percentage" : 98.0392156862745,
+            "total" : 51
+         },
+         "subroutine" : {
+            "covered" : 6,
+            "percentage" : 100,
+            "total" : 6
+         },
+         "total" : {
+            "covered" : 76,
+            "error" : 3,
+            "percentage" : 96.2025316455696,
+            "total" : 79,
+            "uncoverable" : 0
+         }
+      },
+      "blib/lib/Data/Random/String/Matches.pm" : {
+         "branch" : {
+            "covered" : 226,
+            "error" : 42,
+            "percentage" : 84.3283582089552,
+            "total" : 268,
+            "uncoverable" : 0
+         },
+         "condition" : {
+            "covered" : 77,
+            "error" : 46,
+            "percentage" : 62.6016260162602,
+            "total" : 123,
+            "uncoverable" : 0
+         },
+         "statement" : {
+            "covered" : 421,
+            "error" : 24,
+            "percentage" : 94.6067415730337,
+            "total" : 445
+         },
+         "subroutine" : {
+            "covered" : 38,
+            "percentage" : 100,
+            "total" : 38
+         },
+         "total" : {
+            "covered" : 762,
+            "error" : 112,
+            "percentage" : 87.1853546910755,
+            "total" : 874,
+            "uncoverable" : 0
+         }
+      }
+   }
+}
