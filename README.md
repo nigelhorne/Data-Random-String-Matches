@@ -72,6 +72,7 @@ a wide range of regex features.
 - `\W` - non-word character
 - `\S` - non-whitespace
 - `\b`, `\B` - word boundary and non-boundary
+- `\A`, `\z` - start and end of string
 - `\x41`, `\x{263A}` - characters given in hexadecimal
 - `\t`, `\n`, `\r` - tab, newline, carriage return
 - `\p{L}`, `\p{Lu}`, `\p{Ll}`, `\p{N}`, `\p{Nd}`, `\p{P}`, `\p{S}`, `\p{Z}` - Unicode properties
@@ -91,6 +92,8 @@ a wide range of regex features.
 
 - `(...)` - capturing group
 - `(?:...)` - non-capturing group
+- `(?>...)` - atomic group
+- `(?i)` - inline case insensitivity. Strings use the case written in the pattern
 - `|` - alternation (e.g., `cat|dog|bird`)
 - `(?<name`...)> - named capturing group
 - `\1` to `\9` - backreferences, with groups numbered by their opening parenthesis
@@ -164,7 +167,8 @@ Parses the regex and builds a matching string directly. Faster and more reliable
 than brute force, but may not handle all edge cases.
 A backreference to a group which was left out, as can happen with `(a)?\1`,
 cannot match, so it tries again, up to 1000 times.
-For patterns with lookarounds or word boundaries it tries up to 1000 times to build a string which
+For patterns with lookarounds, word boundaries, `\A`, `\z`, atomic groups
+or inline flags it tries up to 1000 times to build a string which
 matches, then croaks.
 
 ### Generate\_Many($Count, $Unique)

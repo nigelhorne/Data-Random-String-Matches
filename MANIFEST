@@ -14,6 +14,7 @@ t/30-basics.t
 t/40-advanced.t
 t/advanced-features.t
 t/advanced_regex.t
+t/anchors-atomic-flags.t
 t/cli.t
 t/comment-spelling.t
 t/eof.t

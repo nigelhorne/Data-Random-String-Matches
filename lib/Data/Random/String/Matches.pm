@@ -100,6 +100,8 @@ a wide range of regex features.
 
 =item * C<\b>, C<\B> - word boundary and non-boundary
 
+=item * C<\A>, C<\z> - start and end of string
+
 =item * C<\x41>, C<\x{263A}> - characters given in hexadecimal
 
 =item * C<\t>, C<\n>, C<\r> - tab, newline, carriage return
@@ -137,6 +139,10 @@ a wide range of regex features.
 =item * C<(...)> - capturing group
 
 =item * C<(?:...)> - non-capturing group
+
+=item * C<(?E<gt>...)> - atomic group
+
+=item * C<(?i)> - inline case insensitivity. Strings use the case written in the pattern
 
 =item * C<|> - alternation (e.g., C<cat|dog|bird>)
 
@@ -252,8 +258,9 @@ sub _prepare_pattern {
 	# Remove regex delimiters and modifiers, e.g. (?^:...) or (?^i:...)
 	my ($flags, $body) = "$self->{regex}" =~ /^\(\?(\^?[a-z-]*):(.*)\)$/s;
 
-	# Lookarounds and word boundaries restrict what can be generated
-	$self->{has_assertion} = $body =~ /\(\?<?[=!]|\\[bB]/ ? 1 : 0;
+	# Lookarounds, \b, \B, \A, \z, atomic groups and inline flags restrict
+	# what can be generated
+	$self->{has_assertion} = $body =~ /\(\?(?:<?[=!]|>|\^?[a-z-]*\))|\\[bBAz]/ ? 1 : 0;
 	$self->{parse_str} = $body;
 	$self->{full_regex} = $self->{regex};
 
@@ -271,7 +278,7 @@ sub _prepare_pattern {
 sub _consume_edge_lookarounds {
 	my ($self, $branch) = @_;
 
-	$branch =~ s/^\(\?<=/(?:/;
+	$branch =~ s/^((?:\\A|\(\?\^?[a-z-]*\))*)\(\?<=/$1(?:/;
 
 	# Find where the group which ends the branch starts, if there is one
 	my @tokens = $self->_tokenize($branch);
@@ -381,7 +388,8 @@ Parses the regex and builds a matching string directly. Faster and more reliable
 than brute force, but may not handle all edge cases.
 A backreference to a group which was left out, as can happen with C<(a)?\1>,
 cannot match, so it tries again, up to 1000 times.
-For patterns with lookarounds or word boundaries it tries up to 1000 times to build a string which
+For patterns with lookarounds, word boundaries, C<\A>, C<\z>, atomic groups
+or inline flags it tries up to 1000 times to build a string which
 matches, then croaks.
 
 =cut
@@ -878,8 +886,8 @@ sub _parse_sequence {
 				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $i, sub { $chars[int(rand(@chars))] });
 				$result .= $generated;
 				$i = $new_i;
-			} elsif ($next eq 'b' || $next eq 'B') {
-				# Word boundaries add nothing: the result is checked later
+			} elsif ($next =~ /^[bBAz]$/) {
+				# Boundaries and anchors add nothing: the result is checked later
 			} elsif ($next eq 'x' && substr($pattern, $i + 1) =~ /^(\{\s*([0-9A-Fa-f]*)\s*\}|([0-9A-Fa-f]{0,2}))/) {
 				# Hexadecimal character, \x41 or \x{263A}
 				my $literal = chr(hex(defined($2) ? $2 : $3));
@@ -913,14 +921,21 @@ sub _parse_sequence {
 
 			my $group_content = substr($pattern, $i+1, $end-$i-1);
 
+			# Inline flags such as (?i) add nothing: the result is checked later
+			if ($group_content =~ /^\?\^?[a-z-]*$/) {
+				$i = $end + 1;
+				next;
+			}
+
 			# Check for special group types
 			my $is_capturing = 1;
 			my $is_lookahead = 0;
 			my $is_lookbehind = 0;
 			my $group_name = undef;
 
-			if ($group_content =~ /^(\?\^?[a-z-]*:)/) {
-				# Non-capturing group, including an embedded qr//
+			if ($group_content =~ /^(\?\^?[a-z-]*:|\?>)/) {
+				# Non-capturing group, including atomic groups and
+				# embedded qr// objects
 				$is_capturing = 0;
 				$group_content = substr($group_content, length($1));
 			} elsif ($group_content =~ /^\?<([^>]+)>/) {
@@ -1078,7 +1093,7 @@ sub _handle_alternation {
 	my $chosen = $alternatives[$choice];
 
 	# Remove anchors (they're handled by the regex match itself)
-	$chosen =~ s/^\^//;
+	$chosen =~ s/^((?:\(\?\^?[a-z-]*\))*)\^/$1/;	# Inline flags may come first
 	$chosen =~ s/(?<!\\)((?:\\\\)*)\$$/$1/;
 
 	# Groups in the alternatives not chosen still take a number
