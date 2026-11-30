@@ -20,138 +20,154 @@ https://pjcj.net
 <h1>Branch Coverage</h1>
 <table>
 <tr><td class="h" align="right">File:</td><td align="left">blib/lib/Data/Random/String/Matches.pm</td></tr>
-<tr><td class="h" align="right">Coverage:</td><td align="left" class="c1">84.3%</td></tr>
+<tr><td class="h" align="right">Coverage:</td><td align="left" class="c1">88.7%</td></tr>
 </table>
 <div><br/></div>
 <table>
 <tr><th>line</th><th>%</th><th colspan="2">coverage</th><th>branch</th></tr>
-<tr><td class="h"><a id="L187">187</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $regex</td></tr>
-<tr><td class="h"><a id="L190">190</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $regex eq &#39;Regexp&#39; ? :</td></tr>
-<tr><td class="h"><a id="L220">220</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $str and $str =~ /^$regex$/u)</td></tr>
-<tr><td class="h"><a id="L225">225</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($ENV{&#39;DEBUG_REGEX_GEN&#39;} and $@)</td></tr>
-<tr><td class="h"><a id="L232">232</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $str =~ /^$regex$/u</td></tr>
-<tr><td class="h"><a id="L246">246</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($regex_str =~ /\\d/u or $regex_str =~ /\[0-9\]/u or $regex_str =~ /\[\^[^\]]*[A-Za-z]/u) { }</td></tr>
+<tr><td class="h"><a id="L253">253</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $regex</td></tr>
+<tr><td class="h"><a id="L256">256</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">ref $regex eq &#39;Regexp&#39; ? :</td></tr>
+<tr><td class="h"><a id="L281">281</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$body =~ /\(\?(?:&lt;?[=!]|&gt;|\^?[a-z-]*\))|\\[bBAzZ]/u ? :</td></tr>
+<tr><td class="h"><a id="L285">285</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $self-&gt;{&#39;has_assertion&#39;}</td></tr>
+<tr><td class="h"><a id="L288">288</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($expanded ne $body)</td></tr>
+<tr><td class="h"><a id="L307">307</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($tokens[$i] eq &#39;(&#39;) { }</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($tokens[$i] eq &#39;)&#39;) { }</td></tr>
+<tr><td class="h"><a id="L311">311</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $i == $#tokens</td></tr>
+<tr><td class="h"><a id="L316">316</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $last_start and substr($branch, $last_start, 3) eq &quot;(?=&quot;)</td></tr>
+<tr><td class="h"><a id="L330">330</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $self-&gt;{&#39;has_assertion&#39;}</td></tr>
+<tr><td class="h"><a id="L370">370</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if defined $str and $self-&gt;_matches($str)</td></tr>
+<tr><td class="h"><a id="L371">371</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $self-&gt;{&#39;has_assertion&#39;} or $self-&gt;{&#39;unset_backref&#39;}</td></tr>
+<tr><td class="h"><a id="L375">375</a></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">if ($ENV{&#39;DEBUG_REGEX_GEN&#39;} and $@)</td></tr>
+<tr><td class="h"><a id="L382">382</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $self-&gt;_matches($str)</td></tr>
+<tr><td class="h"><a id="L396">396</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($regex_str =~ /\\d/u or $regex_str =~ /\[0-9\]/u or $regex_str =~ /\[\^[^\]]*[A-Za-z]/u) { }</td></tr>
 <tr><td class="h"></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">elsif ($regex_str =~ /\[A-Z\]/u or $regex_str =~ /\[A-Z[^\]]*\]/u) { }</td></tr>
 <tr><td class="h"></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">elsif ($regex_str =~ /\[a-z\]/u or $regex_str =~ /\[a-z[^\]]*\]/u) { }</td></tr>
 <tr><td class="h"></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">elsif ($regex_str =~ /\\w/u or $regex_str =~ /\[a-zA-Z0-9_\]/u) { }</td></tr>
-<tr><td class="h"><a id="L316">316</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $count and $count &gt; 0</td></tr>
-<tr><td class="h"><a id="L320">320</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($unique) { }</td></tr>
-<tr><td class="h"><a id="L332">332</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (keys %seen &lt; $count)</td></tr>
-<tr><td class="h"><a id="L368">368</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $seed</td></tr>
-<tr><td class="h"><a id="L398">398</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($info-&gt;{&#39;complexity&#39;} eq &quot;very_complex&quot;)</td></tr>
-<tr><td class="h"><a id="L411">411</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($info-&gt;{&#39;features&#39;}{&#39;has_backreferences&#39;} and $pattern =~ /(\(\w+\)).*\\\d+/u)</td></tr>
-<tr><td class="h"><a id="L425">425</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($pattern =~ /\{(\d+),(\d+)\}/u)</td></tr>
-<tr><td class="h"><a id="L427">427</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($max - $min &gt; 10)</td></tr>
-<tr><td class="h"><a id="L443">443</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($info-&gt;{&#39;features&#39;}{&#39;has_alternation&#39;})</td></tr>
-<tr><td class="h"><a id="L445">445</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@alts &gt; 10)</td></tr>
-<tr><td class="h"><a id="L458">458</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($pattern =~ /\(([a-zA-Z])\|([a-zA-Z])\|([a-zA-Z])\)/u)</td></tr>
-<tr><td class="h"><a id="L474">474</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($info-&gt;{&#39;features&#39;}{&#39;has_lookahead&#39;} or $info-&gt;{&#39;features&#39;}{&#39;has_lookbehind&#39;})</td></tr>
-<tr><td class="h"><a id="L479">479</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($simpler ne $pattern)</td></tr>
-<tr><td class="h"><a id="L492">492</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($info-&gt;{&#39;features&#39;}{&#39;has_unicode&#39;} and $pattern =~ /\\p\{L\}/u)</td></tr>
-<tr><td class="h"><a id="L506">506</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($pattern =~ /([a-zA-Z]{20,})/u)</td></tr>
-<tr><td class="h"><a id="L536">536</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $string</td></tr>
-<tr><td class="h"><a id="L563">563</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $self-&gt;{&#39;_pattern_info_cache&#39;}</td></tr>
-<tr><td class="h"><a id="L571">571</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$pattern =~ /\|/u ? :</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$pattern =~ /(\\[1-9]|\\k&lt;)/u ? :</td></tr>
+<tr><td class="h"><a id="L451">451</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $str) { }</td></tr>
+<tr><td class="h"><a id="L452">452</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if not $self-&gt;{&#39;has_assertion&#39;} or $self-&gt;_matches($str)</td></tr>
+<tr><td class="h"><a id="L456">456</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">unless $self-&gt;{&#39;unset_backref&#39;}</td></tr>
+<tr><td class="h"><a id="L460">460</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $error</td></tr>
+<tr><td class="h"><a id="L516">516</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $count and $count =~ /\A[0-9]+\z/u and $count &gt; 0</td></tr>
+<tr><td class="h"><a id="L520">520</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($unique) { }</td></tr>
+<tr><td class="h"><a id="L532">532</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (keys %seen &lt; $count)</td></tr>
+<tr><td class="h"><a id="L595">595</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $seed</td></tr>
+<tr><td class="h"><a id="L645">645</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($info-&gt;{&#39;complexity&#39;} eq &quot;very_complex&quot;)</td></tr>
+<tr><td class="h"><a id="L658">658</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($info-&gt;{&#39;features&#39;}{&#39;has_backreferences&#39;} and $pattern =~ /(\(\w+\)).*\\\d+/u)</td></tr>
+<tr><td class="h"><a id="L672">672</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($pattern =~ /\{(\d+),(\d+)\}/u)</td></tr>
+<tr><td class="h"><a id="L674">674</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($max - $min &gt; 10)</td></tr>
+<tr><td class="h"><a id="L690">690</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($info-&gt;{&#39;features&#39;}{&#39;has_alternation&#39;})</td></tr>
+<tr><td class="h"><a id="L692">692</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (@alts &gt; 10)</td></tr>
+<tr><td class="h"><a id="L705">705</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($pattern =~ /\(([a-zA-Z])\|([a-zA-Z])\|([a-zA-Z])\)/u)</td></tr>
+<tr><td class="h"><a id="L721">721</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($info-&gt;{&#39;features&#39;}{&#39;has_lookahead&#39;} or $info-&gt;{&#39;features&#39;}{&#39;has_lookbehind&#39;})</td></tr>
+<tr><td class="h"><a id="L726">726</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if ($simpler ne $pattern)</td></tr>
+<tr><td class="h"><a id="L739">739</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($info-&gt;{&#39;features&#39;}{&#39;has_unicode&#39;} and $pattern =~ /\\p\{L\}/u)</td></tr>
+<tr><td class="h"><a id="L753">753</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($pattern =~ /([a-zA-Z]{20,})/u)</td></tr>
+<tr><td class="h"><a id="L799">799</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $string</td></tr>
+<tr><td class="h"><a id="L801">801</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$self-&gt;_matches($string) ? :</td></tr>
+<tr><td class="h"><a id="L847">847</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $self-&gt;{&#39;_pattern_info_cache&#39;}</td></tr>
+<tr><td class="h"><a id="L855">855</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$pattern =~ /\|/u ? :</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$pattern =~ /(\\[1-9]|\\k[&lt;{&#39;]|\\g[{\d-])/u ? :</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$pattern =~ /\\p\{/u ? :</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$pattern =~ /\(\?[=!]/u ? :</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$pattern =~ /\(\?&lt;[=!]/u ? :</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$pattern =~ /\(\?&lt;/u ? :</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$pattern =~ /(?:[+*?]\+|\{\d+(?:,\d*)?\}\+)/u ? :</td></tr>
-<tr><td class="h"><a id="L609">609</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $1 or defined $2 and $2) { }</td></tr>
+<tr><td class="h"><a id="L893">893</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $1 or defined $2 and $2) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif (defined $3) { }</td></tr>
-<tr><td class="h"><a id="L614">614</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($last_was_atom) { }</td></tr>
-<tr><td class="h"><a id="L617">617</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $4 ? :</td></tr>
-<tr><td class="h"><a id="L622">622</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $4 ? :</td></tr>
-<tr><td class="h"><a id="L636">636</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $min &lt; 0</td></tr>
-<tr><td class="h"><a id="L637">637</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $max &lt; $min</td></tr>
-<tr><td class="h"><a id="L651">651</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $features-&gt;{&#39;has_alternation&#39;}</td></tr>
-<tr><td class="h"><a id="L652">652</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $features-&gt;{&#39;has_backreferences&#39;}</td></tr>
-<tr><td class="h"><a id="L653">653</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $features-&gt;{&#39;has_unicode&#39;}</td></tr>
-<tr><td class="h"><a id="L654">654</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $features-&gt;{&#39;has_lookahead&#39;}</td></tr>
-<tr><td class="h"><a id="L655">655</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $features-&gt;{&#39;has_lookbehind&#39;}</td></tr>
-<tr><td class="h"><a id="L656">656</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $features-&gt;{&#39;has_named_groups&#39;}</td></tr>
-<tr><td class="h"><a id="L657">657</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $features-&gt;{&#39;has_possessive&#39;}</td></tr>
-<tr><td class="h"><a id="L660">660</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $score &lt; 3</td></tr>
-<tr><td class="h"><a id="L661">661</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $score &lt; 7</td></tr>
-<tr><td class="h"><a id="L662">662</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $score &lt; 12</td></tr>
-<tr><td class="h"><a id="L695">695</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($char eq &#39;\\&#39;) { }</td></tr>
+<tr><td class="h"><a id="L898">898</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($last_was_atom) { }</td></tr>
+<tr><td class="h"><a id="L901">901</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $4 ? :</td></tr>
+<tr><td class="h"><a id="L906">906</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $4 ? :</td></tr>
+<tr><td class="h"><a id="L920">920</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $min &lt; 0</td></tr>
+<tr><td class="h"><a id="L921">921</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $max &lt; $min</td></tr>
+<tr><td class="h"><a id="L935">935</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $features-&gt;{&#39;has_alternation&#39;}</td></tr>
+<tr><td class="h"><a id="L936">936</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $features-&gt;{&#39;has_backreferences&#39;}</td></tr>
+<tr><td class="h"><a id="L937">937</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $features-&gt;{&#39;has_unicode&#39;}</td></tr>
+<tr><td class="h"><a id="L938">938</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $features-&gt;{&#39;has_lookahead&#39;}</td></tr>
+<tr><td class="h"><a id="L939">939</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $features-&gt;{&#39;has_lookbehind&#39;}</td></tr>
+<tr><td class="h"><a id="L940">940</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $features-&gt;{&#39;has_named_groups&#39;}</td></tr>
+<tr><td class="h"><a id="L941">941</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $features-&gt;{&#39;has_possessive&#39;}</td></tr>
+<tr><td class="h"><a id="L944">944</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $score &lt; 3</td></tr>
+<tr><td class="h"><a id="L945">945</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $score &lt; 7</td></tr>
+<tr><td class="h"><a id="L946">946</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $score &lt; 12</td></tr>
+<tr><td class="h"><a id="L972">972</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($char eq &#39;\\&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($char eq &#39;[&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($char eq &#39;(&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($char eq &#39;.&#39;) { }</td></tr>
-<tr><td class="h"></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">elsif ($char eq &#39;|&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($char =~ /[+*?]/u or $char eq &#39;{&#39;) { }</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($char =~ /[\w ]/u) { }</td></tr>
-<tr><td class="h"><a id="L700">700</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($next =~ /[1-9]/u) { }</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;k&#39; and substr($pattern, $i + 1, 1) eq &#39;&lt;&#39;) { }</td></tr>
+<tr><td class="h"><a id="L977">977</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($next =~ /[1-9]/u or $next eq &#39;g&#39; and substr($pattern, $i + 1) =~ /^(\{\s*(-?\d+)\s*\}|(-?\d+))/u) { }</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;k&#39; and substr($pattern, $i + 1) =~ /^(&lt;\s*([^\W\d]\w*)\s*&gt;|\{\s*([^\W\d]\w*)\s*\})/u or $next eq &#39;g&#39; and substr($pattern, $i + 1) =~ /^(\{\s*()([^\W\d]\w*)\s*\})/u or $next eq &#39;k&#39; and substr($pattern, $i + 1) =~ /^(&#39;()([^\W\d]\w*)&#39;)/u) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;p&#39; and substr($pattern, $i + 1, 1) eq &#39;{&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;d&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;w&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;s&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;D&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;W&#39;) { }</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;t&#39;) { }</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;n&#39;) { }</td></tr>
-<tr><td class="h"></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;r&#39;) { }</td></tr>
-<tr><td class="h"><a id="L703">703</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (exists $self-&gt;{&#39;backrefs&#39;}{$ref_num}) { }</td></tr>
-<tr><td class="h"><a id="L712">712</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if (exists $self-&gt;{&#39;named_refs&#39;}{$name}) { }</td></tr>
-<tr><td class="h"><a id="L769">769</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $end == -1</td></tr>
-<tr><td class="h"><a id="L780">780</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $end == -1</td></tr>
-<tr><td class="h"><a id="L791">791</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($group_content =~ /^\?:/u) { }</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;S&#39;) { }</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next =~ /^[bBAzZ]$/u) { }</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;x&#39; and substr($pattern, $i + 1) =~ /^(\{\s*([0-9A-Fa-f]*)\s*\}|([0-9A-Fa-f]{0,2}))/u) { }</td></tr>
+<tr><td class="h"><a id="L981">981</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($next eq &quot;g&quot;)</td></tr>
+<tr><td class="h"><a id="L982">982</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $2 ? :</td></tr>
+<tr><td class="h"><a id="L988">988</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $ref_num &lt; 0</td></tr>
+<tr><td class="h"><a id="L1053">1053</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $2 ? :</td></tr>
+<tr><td class="h"><a id="L1060">1060</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">exists $controls{$next} ? :</td></tr>
+<tr><td class="h"><a id="L1069">1069</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $end == -1</td></tr>
+<tr><td class="h"><a id="L1080">1080</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $end == -1</td></tr>
+<tr><td class="h"><a id="L1085">1085</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($group_content =~ /^\?\^?[a-z-]*$/u)</td></tr>
+<tr><td class="h"><a id="L1096">1096</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($group_content =~ /^(\?\^?[a-z-]*:|\?&gt;)/u) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($group_content =~ /^\?&lt;([^&gt;]+)&gt;/u) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($group_content =~ /^\?=/u) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($group_content =~ /^\?!/u) { }</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($group_content =~ /^\?&lt;=/u) { }</td></tr>
+<tr><td class="h"></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">elsif ($group_content =~ /^\?&lt;=/u) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($group_content =~ /^\?&lt;!/u) { }</td></tr>
-<tr><td class="h"><a id="L824">824</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($is_lookahead) { }</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($is_lookbehind) { }</td></tr>
-<tr><td class="h"><a id="L827">827</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless ($is_negative)</td></tr>
-<tr><td class="h"><a id="L843">843</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($group_content =~ /\|/u) { }</td></tr>
-<tr><td class="h"><a id="L850">850</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($is_capturing)</td></tr>
-<tr><td class="h"><a id="L854">854</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $group_name)</td></tr>
-<tr><td class="h"><a id="L901">901</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($check_possessive and $pos + 2 &lt; length $pattern)</td></tr>
-<tr><td class="h"><a id="L903">903</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($next =~ /[+*?]/u || $next eq &#39;}&#39; and $after_next eq &quot;+&quot;)</td></tr>
-<tr><td class="h"><a id="L908">908</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($next eq &#39;{&#39;) { }</td></tr>
+<tr><td class="h"><a id="L1129">1129</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($is_lookahead or $is_lookbehind)</td></tr>
+<tr><td class="h"><a id="L1137">1137</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$is_capturing ? :</td></tr>
+<tr><td class="h"><a id="L1143">1143</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if defined $generated</td></tr>
+<tr><td class="h"><a id="L1148">1148</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($is_capturing)</td></tr>
+<tr><td class="h"><a id="L1151">1151</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $group_name)</td></tr>
+<tr><td class="h"><a id="L1162">1162</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless defined $generated</td></tr>
+<tr><td class="h"><a id="L1192">1192</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if exists $refs-&gt;{$key}</td></tr>
+<tr><td class="h"><a id="L1205">1205</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($next eq &#39;{&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;+&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;*&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;?&#39;) { }</td></tr>
-<tr><td class="h"><a id="L910">910</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $end == -1</td></tr>
-<tr><td class="h"><a id="L914">914</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($check_possessive and $end + 1 &lt; length $pattern and substr($pattern, $end + 1, 1) eq &quot;+&quot;)</td></tr>
-<tr><td class="h"><a id="L920">920</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($quant =~ /^(\d+)$/u) { }</td></tr>
-<tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">elsif ($quant =~ /^(\d+),(\d+)$/u) { }</td></tr>
-<tr><td class="h"></td><td class="c0">0</td><td class="c0">T</td><td class="c0">F</td><td class="s">elsif ($quant =~ /^(\d+),$/u) { }</td></tr>
-<tr><td class="h"><a id="L936">936</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($is_possessive)</td></tr>
-<tr><td class="h"><a id="L946">946</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($is_possessive)</td></tr>
-<tr><td class="h"><a id="L956">956</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($is_possessive)</td></tr>
-<tr><td class="h"><a id="L959">959</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">rand() &lt; 0.5 ? :</td></tr>
-<tr><td class="h"><a id="L976">976</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($char eq &#39;(&#39;) { }</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($char eq &#39;)&#39;) { }</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($char eq &#39;|&#39; and $depth == 0) { }</td></tr>
-<tr><td class="h"><a id="L989">989</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if length $current</td></tr>
-<tr><td class="h"><a id="L1002">1002</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($char eq &#39;[&#39; and $i == $start || substr($pattern, $i - 1, 1) ne &#39;\\&#39;) { }</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($char eq &#39;]&#39; and substr($pattern, $i - 1, 1) ne &#39;\\&#39;) { }</td></tr>
-<tr><td class="h"><a id="L1006">1006</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">if $depth == 0</td></tr>
-<tr><td class="h"><a id="L1018">1018</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$i &gt; 0 ? :</td></tr>
-<tr><td class="h"><a id="L1020">1020</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($char eq &#39;(&#39; and $prev ne &#39;\\&#39;) { }</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($char eq &#39;)&#39; and $prev ne &#39;\\&#39;) { }</td></tr>
-<tr><td class="h"><a id="L1024">1024</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $depth == 0</td></tr>
-<tr><td class="h"><a id="L1037">1037</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $ENV{&#39;DEBUG_REGEX_GEN&#39;}</td></tr>
-<tr><td class="h"><a id="L1041">1041</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (substr($class, 0, 1) eq &quot;^&quot;)</td></tr>
-<tr><td class="h"><a id="L1051">1051</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $ENV{&#39;DEBUG_REGEX_GEN&#39;}</td></tr>
-<tr><td class="h"><a id="L1053">1053</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($char eq &#39;\\&#39;) { }</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($i + 2 &lt; length $class and substr($class, $i + 1, 1) eq &#39;-&#39;) { }</td></tr>
-<tr><td class="h"><a id="L1056">1056</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $ENV{&#39;DEBUG_REGEX_GEN&#39;}</td></tr>
-<tr><td class="h"><a id="L1057">1057</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($next eq &#39;d&#39;) { }</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;w&#39;) { }</td></tr>
-<tr><td class="h"></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;s&#39;) { }</td></tr>
-<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($next eq &#39;p&#39; and substr($class, $i + 1, 1) eq &#39;{&#39;) { }</td></tr>
-<tr><td class="h"><a id="L1078">1078</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if ($end_char eq &#39;\\&#39; or $end_char eq &#39;]&#39;) { }</td></tr>
-<tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">elsif (ord $end_char &gt;= ord $char) { }</td></tr>
-<tr><td class="h"><a id="L1097">1097</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $ENV{&#39;DEBUG_REGEX_GEN&#39;}</td></tr>
-<tr><td class="h"><a id="L1099">1099</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($negate)</td></tr>
-<tr><td class="h"><a id="L1104">1104</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">@chars ? :</td></tr>
-<tr><td class="h"><a id="L1110">1110</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">@chars ? :</td></tr>
-<tr><td class="h"><a id="L1117">1117</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($prop eq &#39;L&#39; or $prop eq &#39;Letter&#39;) { }</td></tr>
+<tr><td class="h"><a id="L1207">1207</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $end == -1</td></tr>
+<tr><td class="h"><a id="L1210">1210</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($quant =~ /^(\d+)$/u) { }</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($quant =~ /^(\d+),(\d+)$/u) { }</td></tr>
+<tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">elsif ($quant =~ /^(\d+),$/u) { }</td></tr>
+<tr><td class="h"><a id="L1230">1230</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">rand() &lt; 0.5 ? :</td></tr>
+<tr><td class="h"><a id="L1238">1238</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if substr($pattern, $end + 1, 1) =~ /^[?+]$/u</td></tr>
+<tr><td class="h"><a id="L1283">1283</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($token eq &quot;|&quot; and $depth == 0)</td></tr>
+<tr><td class="h"><a id="L1287">1287</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($token eq &#39;(&#39;) { }</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($token eq &#39;)&#39;) { }</td></tr>
+<tr><td class="h"><a id="L1306">1306</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless $tokens[$i] eq &quot;(&quot;</td></tr>
+<tr><td class="h"><a id="L1308">1308</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if not $rest =~ /^\?/u or $rest =~ /^\?&lt;(?![=!])/u</td></tr>
+<tr><td class="h"><a id="L1321">1321</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">length $class &gt; 1 ? :</td></tr>
+<tr><td class="h"><a id="L1333">1333</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($token eq &#39;(&#39;) { }</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($token eq &#39;)&#39;) { }</td></tr>
+<tr><td class="h"><a id="L1336">1336</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if --$depth == 0</td></tr>
+<tr><td class="h"><a id="L1351">1351</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $ENV{&#39;DEBUG_REGEX_GEN&#39;}</td></tr>
+<tr><td class="h"><a id="L1355">1355</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (substr($class, 0, 1) eq &quot;^&quot;)</td></tr>
+<tr><td class="h"><a id="L1365">1365</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($class =~ /\G\[:(\^?)(\w+):\]/cgu) { }</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($class =~ /\G\\p\{([^}]*)\}/cgu) { }</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($class =~ /\G\\([dwsDWS])/cgu) { }</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($class =~ /\G\\x(?:\{\s*([0-9A-Fa-f]*)\s*\}|([0-9A-Fa-f]{0,2}))/cgu) { }</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($class =~ /\G\\(.)/cgsu) { }</td></tr>
+<tr><td class="h"><a id="L1372">1372</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">defined $1 ? :</td></tr>
+<tr><td class="h"><a id="L1376">1376</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">exists $controls{$1} ? :</td></tr>
+<tr><td class="h"><a id="L1386">1386</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if (defined $start-&gt;{&#39;char&#39;} and $dash and $dash-&gt;{&#39;dash&#39;} and $end and defined $end-&gt;{&#39;char&#39;} and ord $end-&gt;{&#39;char&#39;} &gt;= ord $start-&gt;{&#39;char&#39;}) { }</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif (defined $start-&gt;{&#39;char&#39;}) { }</td></tr>
+<tr><td class="h"><a id="L1398">1398</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $ENV{&#39;DEBUG_REGEX_GEN&#39;}</td></tr>
+<tr><td class="h"><a id="L1400">1400</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($negate)</td></tr>
+<tr><td class="h"><a id="L1407">1407</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless (@chars)</td></tr>
+<tr><td class="h"><a id="L1413">1413</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">@chars ? :</td></tr>
+<tr><td class="h"><a id="L1420">1420</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $escape eq &quot;d&quot;</td></tr>
+<tr><td class="h"><a id="L1421">1421</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if $escape eq &quot;w&quot;</td></tr>
+<tr><td class="h"><a id="L1422">1422</a></td><td class="c0">50</td><td class="c0">T</td><td class="c3">F</td><td class="s">if $escape eq &quot;s&quot;</td></tr>
+<tr><td class="h"><a id="L1424">1424</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$escape eq &#39;W&#39; ? :</td></tr>
+<tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">$escape eq &#39;D&#39; ? :</td></tr>
+<tr><td class="h"><a id="L1438">1438</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">unless @chars</td></tr>
+<tr><td class="h"><a id="L1446">1446</a></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">@chars ? :</td></tr>
+<tr><td class="h"><a id="L1453">1453</a></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">if ($prop eq &#39;L&#39; or $prop eq &#39;Letter&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($prop eq &#39;N&#39; or $prop eq &#39;Number&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c3">100</td><td class="c3">T</td><td class="c3">F</td><td class="s">elsif ($prop eq &#39;Lu&#39; or $prop eq &#39;Uppercase_Letter&#39;) { }</td></tr>
 <tr><td class="h"></td><td class="c0">50</td><td class="c3">T</td><td class="c0">F</td><td class="s">elsif ($prop eq &#39;Ll&#39; or $prop eq &#39;Lowercase_Letter&#39;) { }</td></tr>
