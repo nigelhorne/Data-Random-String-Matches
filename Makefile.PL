@@ -30,6 +30,7 @@ WriteMakefile(
 	PREREQ_PM => {
 		'Carp' => 0,
 		'Getopt::Long' => 0,
+		'IPC::System::Simple' => 0,	# Params::Get 0.17 needs it to load, but does not require it
 		'Params::Get' => 0.13,
 		'Pod::Usage' => 0,
 	}, TEST_REQUIRES => {

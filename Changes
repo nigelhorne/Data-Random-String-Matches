@@ -1,6 +1,6 @@
 Revision history for Data-Random-String-Matches
 
-0.06	2026-11-30
+0.06
 	[ Enhancements ]
 	- Added support for lazy quantifiers, such as a+?
 	- Backreferences may now be quantified
@@ -28,6 +28,7 @@ Revision history for Data-Random-String-Matches
 	[ Packaging ]
 	- The cookbook script is now in examples/ and is no longer installed
 	- Removed unused prerequisites
+	- IPC::System::Simple is now required to run, since Params::Get 0.17 cannot load without it
 
 	[ Documentation ]
 	- random-string now reports the version of the module, and documents the new syntax

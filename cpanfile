@@ -4,6 +4,7 @@ requires 'perl', '5.014';
 
 requires 'Carp';
 requires 'Getopt::Long';
+requires 'IPC::System::Simple';   # Params::Get 0.17 needs it to load, but does not require it
 requires 'Params::Get', '0.13';
 requires 'Pod::Usage';
 
