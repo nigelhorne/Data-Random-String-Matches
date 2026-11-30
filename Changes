@@ -5,7 +5,8 @@ Revision history for Data-Random-String-Matches
 	Groups are numbered by their opening parenthesis, so nested backreferences work
 	Alternation outside a group now chooses between all of the branches
 	Alternation is no longer confused by escaped or bracketed | characters
-	Corrected the LIMITATIONS and SYNOPSIS documentation
+	Corrected the LIMITATIONS documentation
+	Lookaheads and lookbehinds are now supported
 
 0.04	Mon Nov  3 21:02:16 EST 2025
 	Fixed 'Argument "#" isn't numeric in range (or flop)' with qr/!#-'*+\\-\\.\\^_`|~0-9A-Za-z/

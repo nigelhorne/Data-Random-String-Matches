@@ -70,6 +70,7 @@ a wide range of regex features.
 - `\D` - non-digit
 - `\W` - non-word character
 - `\t`, `\n`, `\r` - tab, newline, carriage return
+- `\p{L}`, `\p{Lu}`, `\p{Ll}`, `\p{N}`, `\p{Nd}`, `\p{P}`, `\p{S}`, `\p{Z}` - Unicode properties
 
 ### Quantifiers
 
@@ -79,13 +80,30 @@ a wide range of regex features.
 - `+` - one or more (1-5 times)
 - `*` - zero or more (0-5 times)
 - `?` - zero or one
+- `++`, `*+`, `?+`, `{n,m}+` - possessive quantifiers
 
 ### Grouping and Alternation
 
 - `(...)` - capturing group
 - `(?:...)` - non-capturing group
 - `|` - alternation (e.g., `cat|dog|bird`)
-- `\1`, `\2`, etc. - backreferences
+- `(?<name`...)> - named capturing group
+- `\1` to `\9` - backreferences, with groups numbered by their opening parenthesis
+- `\k<name`> - named backreference
+
+### Lookaheads and Lookbehinds
+
+`(?=...)`, `(?!...)`, `(?<=...)` and `(?<!...)` are supported.
+Generated strings match the regex, and are accepted by `validate()`.
+
+- A lookahead at the end of the pattern, or a lookbehind at the start,
+needs text next to the match, so that text is included in the string.
+`qr/\d{3}(?=[A-Z])/` generates strings such as `123A`,
+and `qr/(?<=\$)\d{2}/` strings such as `$42`.
+`validate()` requires that text too.
+- Elsewhere they restrict what may be generated,
+as in `qr/^(?!000)\d{3}$/`.
+Candidates are generated until one matches.
 
 ### Other
 
@@ -95,10 +113,14 @@ a wide range of regex features.
 
 ## Limitations
 
-- Lookaheads and lookbehinds ((?=...), (?!...)) are not supported
-- Named groups ((?&lt;name>...)) are not supported
-- Possessive quantifiers (\*+, ++) are not supported
-- Unicode properties (\\p{L}, \\p{N}) are not supported
+- Lookarounds are satisfied by trial and error,
+so a very restrictive one, such as `qr/(?=XYZ)\w{3}/`,
+can fail after the maximum number of attempts.
+Only a lookbehind at the very start, or a lookahead at the very end,
+of the pattern or of one of its top level alternatives adds text;
+one inside a group does not.
+- Negated Unicode properties (`\P{...}`) are not supported
+- Other Unicode properties are treated as ASCII letters
 - Some complex nested patterns may not work correctly with smart parsing
 
 ## Examples
@@ -134,6 +156,8 @@ falls back to brute force if needed. Tries up to `$max_attempts` times
 
 Parses the regex and builds a matching string directly. Faster and more reliable
 than brute force, but may not handle all edge cases.
+For patterns with lookarounds it tries up to 1000 times to build a string which
+matches, then croaks.
 
 ### Generate\_Many($Count, $Unique)
 
