@@ -697,7 +697,7 @@ Returns C<undef> if C<set_seed()> has not been called on this object.
 =cut
 
 sub get_seed {
-	my $self = shift;
+	my $self = $_[0];
 
 	return $self->{seed};
 }

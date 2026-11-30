@@ -1,6 +1,6 @@
 Revision history for Data-Random-String-Matches
 
-0.06
+0.06	Mon Nov 30 11:20:58 AM EST 2026
 	[ Enhancements ]
 	- Added support for lazy quantifiers, such as a+?
 	- Added support for the /x and /xx modifiers and (?x)
