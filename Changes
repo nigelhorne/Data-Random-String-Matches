@@ -9,6 +9,7 @@ Revision history for Data-Random-String-Matches
 	- Added support for \A, \z, atomic groups and inline flags such as (?i)
 	- Added support for \Z, \k{name} and \g{name}
 	- Added support for \g1, \g{1}, \g{-1} and \k'name'
+	- Fixed character classes and groups containing \\], brackets or a leading ]
 
 0.05	Sun Nov 29 09:34:43 PM EST 2026
 	[ Bug Fixes ]

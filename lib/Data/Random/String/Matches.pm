@@ -1165,37 +1165,33 @@ sub _count_captures {
 	return $count;
 }
 
+# Return the position of the ] which ends the class starting at $start, or -1
 sub _find_matching_bracket {
 	my ($self, $pattern, $start) = @_;
 
-	my $depth = 0;
-	for (my $i = $start; $i < length($pattern); $i++) {
-		my $char = substr($pattern, $i, 1);
-		if ($char eq '[' && ($i == $start || substr($pattern, $i-1, 1) ne '\\')) {
-			$depth++;
-		} elsif ($char eq ']' && substr($pattern, $i-1, 1) ne '\\') {
-			$depth--;
-			return $i if $depth == 0;
-		}
-	}
-	return -1;
+	my ($class) = $self->_tokenize(substr($pattern, $start));
+
+	# A class with no closing ] is not a token, so only the [ is returned
+	return length($class) > 1 ? $start + length($class) - 1 : -1;
 }
 
+# Return the position of the ) which ends the group starting at $start, or -1
 sub _find_matching_paren {
 	my ($self, $pattern, $start) = @_;
 
 	my $depth = 0;
-	for (my $i = $start; $i < length($pattern); $i++) {
-		my $char = substr($pattern, $i, 1);
-		my $prev = $i > 0 ? substr($pattern, $i-1, 1) : '';
+	my $position = $start;
 
-		if ($char eq '(' && $prev ne '\\') {
+	# Parentheses which are escaped or within a class are not tokens
+	for my $token ($self->_tokenize(substr($pattern, $start))) {
+		if ($token eq '(') {
 			$depth++;
-		} elsif ($char eq ')' && $prev ne '\\') {
-			$depth--;
-			return $i if $depth == 0;
+		} elsif ($token eq ')') {
+			return $position if --$depth == 0;
 		}
+		$position += length($token);
 	}
+
 	return -1;
 }
 
