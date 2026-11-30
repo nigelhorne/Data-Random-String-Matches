@@ -61,6 +61,7 @@ a wide range of regex features.
 - Negated classes: `[^a-z]`
 - Ranges: `[a-zA-Z0-9]`
 - Escape sequences in classes: `[\d\w]`
+- POSIX classes: `[[:digit:]]`, `[[:^alpha:]]`
 
 ### Escape Sequences
 
@@ -69,6 +70,9 @@ a wide range of regex features.
 - `\s` - whitespace
 - `\D` - non-digit
 - `\W` - non-word character
+- `\S` - non-whitespace
+- `\b`, `\B` - word boundary and non-boundary
+- `\x41`, `\x{263A}` - characters given in hexadecimal
 - `\t`, `\n`, `\r` - tab, newline, carriage return
 - `\p{L}`, `\p{Lu}`, `\p{Ll}`, `\p{N}`, `\p{Nd}`, `\p{P}`, `\p{S}`, `\p{Z}` - Unicode properties
 
@@ -160,7 +164,7 @@ Parses the regex and builds a matching string directly. Faster and more reliable
 than brute force, but may not handle all edge cases.
 A backreference to a group which was left out, as can happen with `(a)?\1`,
 cannot match, so it tries again, up to 1000 times.
-For patterns with lookarounds it tries up to 1000 times to build a string which
+For patterns with lookarounds or word boundaries it tries up to 1000 times to build a string which
 matches, then croaks.
 
 ### Generate\_Many($Count, $Unique)

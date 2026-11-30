@@ -18,6 +18,7 @@ t/cli.t
 t/comment-spelling.t
 t/eof.t
 t/eol.t
+t/escapes-posix.t
 t/generate-many.t
 t/generate.t
 t/groups-alternation.t

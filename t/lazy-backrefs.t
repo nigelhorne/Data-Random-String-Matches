@@ -10,6 +10,8 @@ use Test::Most;
 
 use Data::Random::String::Matches;
 
+no warnings 'regexp';	# a{2}? is valid, but Perl says that the ? is useless
+
 # Every result must match, and every listed string must eventually appear
 sub check {
 	my ($pattern, @expected) = @_;

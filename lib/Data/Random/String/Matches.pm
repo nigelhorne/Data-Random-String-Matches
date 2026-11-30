@@ -78,6 +78,8 @@ a wide range of regex features.
 
 =item * Escape sequences in classes: C<[\d\w]>
 
+=item * POSIX classes: C<[[:digit:]]>, C<[[:^alpha:]]>
+
 =back
 
 =head2 Escape Sequences
@@ -93,6 +95,12 @@ a wide range of regex features.
 =item * C<\D> - non-digit
 
 =item * C<\W> - non-word character
+
+=item * C<\S> - non-whitespace
+
+=item * C<\b>, C<\B> - word boundary and non-boundary
+
+=item * C<\x41>, C<\x{263A}> - characters given in hexadecimal
 
 =item * C<\t>, C<\n>, C<\r> - tab, newline, carriage return
 
@@ -244,11 +252,12 @@ sub _prepare_pattern {
 	# Remove regex delimiters and modifiers, e.g. (?^:...) or (?^i:...)
 	my ($flags, $body) = "$self->{regex}" =~ /^\(\?(\^?[a-z-]*):(.*)\)$/s;
 
-	$self->{has_lookaround} = $body =~ /\(\?<?[=!]/ ? 1 : 0;
+	# Lookarounds and word boundaries restrict what can be generated
+	$self->{has_assertion} = $body =~ /\(\?<?[=!]|\\[bB]/ ? 1 : 0;
 	$self->{parse_str} = $body;
 	$self->{full_regex} = $self->{regex};
 
-	return unless $self->{has_lookaround};
+	return unless $self->{has_assertion};
 
 	my $expanded = join('|', map { $self->_consume_edge_lookarounds($_) } $self->_split_alternatives($body));
 	if ($expanded ne $body) {
@@ -292,7 +301,7 @@ sub _matches {
 
 	my $regex = $self->{full_regex};
 
-	return $string =~ /^$regex$/ unless $self->{has_lookaround};
+	return $string =~ /^$regex$/ unless $self->{has_assertion};
 
 	return $string =~ /^$regex$/ && $string =~ $self->{regex};
 }
@@ -318,7 +327,7 @@ sub generate {
 	for (1 .. ($max_attempts || 1)) {
 		$str = eval { $self->_build_from_pattern() };
 		return $str if defined $str && $self->_matches($str);
-		last unless $self->{has_lookaround} || $self->{unset_backref};
+		last unless $self->{has_assertion} || $self->{unset_backref};
 	}
 
 	# If smart approach failed, show warning in debug mode
@@ -372,7 +381,7 @@ Parses the regex and builds a matching string directly. Faster and more reliable
 than brute force, but may not handle all edge cases.
 A backreference to a group which was left out, as can happen with C<(a)?\1>,
 cannot match, so it tries again, up to 1000 times.
-For patterns with lookarounds it tries up to 1000 times to build a string which
+For patterns with lookarounds or word boundaries it tries up to 1000 times to build a string which
 matches, then croaks.
 
 =cut
@@ -386,7 +395,7 @@ sub generate_smart {
 	for (1 .. $max_attempts) {
 		my $str = eval { $self->_build_from_pattern() };
 		if (defined $str) {
-			return $str if !$self->{has_lookaround} || $self->_matches($str);
+			return $str if !$self->{has_assertion} || $self->_matches($str);
 			undef $error;
 		} else {
 			$error = $@;
@@ -864,6 +873,19 @@ sub _parse_sequence {
 				});
 				$result .= $generated;
 				$i = $new_i;
+			} elsif ($next eq 'S') {
+				my @chars = $self->_escape_chars('S');
+				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $i, sub { $chars[int(rand(@chars))] });
+				$result .= $generated;
+				$i = $new_i;
+			} elsif ($next eq 'b' || $next eq 'B') {
+				# Word boundaries add nothing: the result is checked later
+			} elsif ($next eq 'x' && substr($pattern, $i + 1) =~ /^(\{\s*([0-9A-Fa-f]*)\s*\}|([0-9A-Fa-f]{0,2}))/) {
+				# Hexadecimal character, \x41 or \x{263A}
+				my $literal = chr(hex(defined($2) ? $2 : $3));
+				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $i + length($1), sub { $literal });
+				$result .= $generated;
+				$i = $new_i;
 			} else {
 				# \t, \n, \r or an escaped literal
 				my %controls = (t => "\t", n => "\n", r => "\r");
@@ -1164,55 +1186,42 @@ sub _random_from_class {
 		$class = substr($class, 1);
 	}
 
-	# Parse character class with escape sequences
-	my $i = 0;
-	while ($i < length($class)) {
-		my $char = substr($class, $i, 1);
-
-		warn "DEBUG: i=$i, char='$char' (ord=", ord($char), ')' if ($ENV{DEBUG_REGEX_GEN});
-
-		if ($char eq '\\') {
-			$i++;
-			my $next = substr($class, $i, 1);
-			warn "DEBUG: Escaped char: $next" if ($ENV{DEBUG_REGEX_GEN});
-			if ($next eq 'd') {
-				push @chars, ('0'..'9');
-			} elsif ($next eq 'w') {
-				push @chars, ('a'..'z', 'A'..'Z', '0'..'9', '_');
-			} elsif ($next eq 's') {
-				push @chars, (' ', "\t", "\n");
-			} elsif ($next eq 'p' && substr($class, $i+1, 1) eq '{') {
-				# Unicode property in character class
-				my $end = index($class, '}', $i+2);
-				my $prop = substr($class, $i+2, $end-$i-2);
-				push @chars, $self->_unicode_property_chars($prop);
-				$i = $end;
-			} else {
-				# Escaped literal character (including \-, \., \^, etc.)
-				push @chars, $next;
-			}
-		} elsif ($i + 2 < length($class) && substr($class, $i+1, 1) eq '-') {
-			# Potential range
-			my $end_char = substr($class, $i+2, 1);
-
-			# Check if end is escaped or if this is valid range
-			if ($end_char eq '\\' || $end_char eq ']') {
-				# Not a range, dash is literal
-				push @chars, $char;
-			} elsif (ord($end_char) >= ord($char)) {
-				# Valid range - use ord/chr to avoid quote interpolation issues
-				my $start_ord = ord($char);
-				my $end_ord = ord($end_char);
-				push @chars, map { chr($_) } ($start_ord .. $end_ord);
-				$i += 2;	# Will be incremented again by loop, total +3
-			} else {
-				# Invalid range order
-				push @chars, $char;
-			}
+	# Parse the class into items: either a single character, which may be
+	# the end of a range, or a set of characters
+	my @items;
+	pos($class) = 0;
+	while (pos($class) < length($class)) {
+		if ($class =~ /\G\[:(\^?)(\w+):\]/gc) {
+			push @items, { set => [ $self->_posix_chars($2, $1) ] };
+		} elsif ($class =~ /\G\\p\{([^}]*)\}/gc) {
+			push @items, { set => [ $self->_unicode_property_chars($1) ] };
+		} elsif ($class =~ /\G\\([dwsDWS])/gc) {
+			push @items, { set => [ $self->_escape_chars($1) ] };
+		} elsif ($class =~ /\G\\x(?:\{\s*([0-9A-Fa-f]*)\s*\}|([0-9A-Fa-f]{0,2}))/gc) {
+			push @items, { char => chr(hex(defined($1) ? $1 : $2)) };
+		} elsif ($class =~ /\G\\(.)/gcs) {
+			# \b is a backspace within a class
+			my %controls = (t => "\t", n => "\n", r => "\r", f => "\f", b => "\x08");
+			push @items, { char => exists($controls{$1}) ? $controls{$1} : $1 };
 		} else {
-			push @chars, $char;
+			$class =~ /\G(.)/gcs;
+			push @items, { char => $1, dash => $1 eq '-' };
 		}
-		$i++;
+	}
+
+	for (my $i = 0; $i < @items; $i++) {
+		my ($start, $dash, $end) = @items[$i .. $i + 2];
+
+		if (defined($start->{char}) && $dash && $dash->{dash} && $end && defined($end->{char})
+		    && ord($end->{char}) >= ord($start->{char})) {
+			# Valid range - use ord/chr to avoid quote interpolation issues
+			push @chars, map { chr($_) } (ord($start->{char}) .. ord($end->{char}));
+			$i += 2;
+		} elsif (defined $start->{char}) {
+			push @chars, $start->{char};
+		} else {
+			push @chars, @{$start->{set}};
+		}
 	}
 
 	warn 'DEBUG: Final chars array has ', scalar(@chars), ' elements' if ($ENV{DEBUG_REGEX_GEN});
@@ -1220,9 +1229,44 @@ sub _random_from_class {
 	if ($negate) {
 		my %excluded = map { $_ => 1 } @chars;
 		@chars = grep { !$excluded{$_} } map { chr($_) } (33 .. 126);
+
+		# e.g. [^\S] can only be satisfied by unprintable characters
+		# Ask Perl, since the list of excluded characters is only complete
+		# for printable ones
+		unless (@chars) {
+			my $negated = qr/[^$class]/;
+			@chars = grep { /$negated/ } map { chr($_) } (0 .. 127);
+		}
 	}
 
 	return @chars ? $chars[int(rand(@chars))] : 'X';
+}
+
+# The characters matched by \d, \w, \s and their negations
+sub _escape_chars {
+	my ($self, $escape) = @_;
+
+	return ('0'..'9') if $escape eq 'd';
+	return ('a'..'z', 'A'..'Z', '0'..'9', '_') if $escape eq 'w';
+	return (' ', "\t", "\n") if $escape eq 's';
+
+	my $excluded = $escape eq 'D' ? qr/\d/ : $escape eq 'W' ? qr/\w/ : qr/\s/;
+
+	return grep { !/$excluded/ } map { chr($_) } (33 .. 126);
+}
+
+# The characters in a POSIX class such as [:alpha:] or [:^alpha:],
+# preferring those which are printable
+sub _posix_chars {
+	my ($self, $name, $negate) = @_;
+
+	my $class = qr/[[:$negate$name:]]/;
+	my @chars = grep { /$class/ } map { chr($_) } (33 .. 126);
+
+	# e.g. [:space:] has no printable characters
+	@chars = grep { /$class/ } map { chr($_) } (0 .. 127) unless @chars;
+
+	return @chars;
 }
 
 sub _unicode_property_char {
