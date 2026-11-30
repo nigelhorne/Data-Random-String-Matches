@@ -13,6 +13,7 @@ README.md
 t/30-basics.t
 t/40-advanced.t
 t/advanced-features.t
+t/analysis.t
 t/advanced_regex.t
 t/anchors-atomic-flags.t
 t/brackets.t

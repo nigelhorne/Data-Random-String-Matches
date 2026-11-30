@@ -98,7 +98,7 @@ a wide range of regex features.
 - `(?<name`...)> - named capturing group
 - `\1` to `\9` - backreferences, with groups numbered by their opening parenthesis
 - `\g1`, `\g{1}` - backreferences, and `\g{-1}` counting back from the latest group
-- `\k<name>`, `\k{name}`, `\k'name'`, `\g{name}` - named backreference
+- `\k<name`>, `\k{name}`, `\k'name'`, `\g{name}` - named backreference
 - Backreferences may be quantified, as in `(a)\1{2}`
 
 ### Lookaheads and Lookbehinds
@@ -151,12 +151,12 @@ one inside a group does not.
 
 ## Methods
 
-### new($regex, $length)
+### New($Regex, $Length)
 
 Creates a new generator. `$regex` can be a compiled regex (qr//) or a string.
 `$length` is optional and defaults to 10 (used for fallback generation).
 
-#### API SPECIFICATION
+#### Api Specification
 
 ##### Input
 
@@ -176,13 +176,13 @@ Creates a new generator. `$regex` can be a compiled regex (qr//) or a string.
 { type => 'object', isa => 'Data::Random::String::Matches' }
 ```
 
-### generate($max\_attempts)
+### Generate($Max\_Attempts)
 
 Generates a random string matching the regex. First tries smart parsing, then
 falls back to brute force if needed. Tries up to `$max_attempts` times
 (default 1000) before croaking.
 
-#### API SPECIFICATION
+#### Api Specification
 
 ##### Input
 
@@ -201,7 +201,7 @@ falls back to brute force if needed. Tries up to `$max_attempts` times
 { type => 'string' }
 ```
 
-### generate\_smart()
+### Generate\_Smart()
 
 Parses the regex and builds a matching string directly. Faster and more reliable
 than brute force, but may not handle all edge cases.
@@ -211,11 +211,11 @@ For patterns with lookarounds, word boundaries, `\A`, `\z`, `\Z`, atomic groups
 or inline flags it tries up to 1000 times to build a string which
 matches, then croaks.
 
-#### API SPECIFICATION
+#### Api Specification
 
 ##### Input
 
-```perl
+```
 # Compatible with Params::Validate::Strict:
 {}
 ```
@@ -227,7 +227,7 @@ matches, then croaks.
 { type => 'string' }
 ```
 
-### generate\_many($count, $unique)
+### Generate\_Many($Count, $Unique)
 
 Generates multiple random strings matching the regex.
 
@@ -254,7 +254,7 @@ Dies: If count is not a positive integer
 
 Warns: If unable to generate the requested number of unique strings
 
-#### API SPECIFICATION
+#### Api Specification
 
 ##### Input
 
@@ -275,15 +275,15 @@ Warns: If unable to generate the requested number of unique strings
 { type => 'arrayref', element_type => 'string' }
 ```
 
-### get\_seed()
+### Get\_Seed()
 
 Gets the random seed for reproducible generation
 
-#### API SPECIFICATION
+#### Api Specification
 
 ##### Input
 
-```perl
+```
 # Compatible with Params::Validate::Strict:
 {}
 ```
@@ -295,11 +295,11 @@ Gets the random seed for reproducible generation
 { type => 'integer', optional => 1 }  # undef until set_seed() is called
 ```
 
-### set\_seed($seed)
+### Set\_Seed($Seed)
 
 Sets the random seed for reproducible generation
 
-#### API SPECIFICATION
+#### Api Specification
 
 ##### Input
 
@@ -318,7 +318,7 @@ Sets the random seed for reproducible generation
 { type => 'object', isa => 'Data::Random::String::Matches' }  # for chaining
 ```
 
-### suggest\_simpler\_pattern()
+### Suggest\_Simpler\_Pattern()
 
 Analyzes patterns and suggests improvements.
 
@@ -333,11 +333,11 @@ if ($suggestion) {
 }
 ```
 
-#### API SPECIFICATION
+#### Api Specification
 
 ##### Input
 
-```perl
+```
 # Compatible with Params::Validate::Strict:
 {}
 ```
@@ -357,7 +357,7 @@ if ($suggestion) {
 }
 ```
 
-### validate($string)
+### Validate($String)
 
 Checks if a string matches the pattern without generating.
 The whole string must match: a trailing newline is not ignored.
@@ -368,7 +368,7 @@ if ($gen->validate('1234')) {
 }
 ```
 
-#### API SPECIFICATION
+#### Api Specification
 
 ##### Input
 
@@ -387,7 +387,7 @@ if ($gen->validate('1234')) {
 { type => 'boolean' }
 ```
 
-### pattern\_info()
+### Pattern\_Info()
 
 Returns detailed information about the pattern.
 
@@ -405,11 +405,11 @@ character classes, and quantifiers.
 It then detects the presence of advanced regex constructions such as alternation, lookahead or lookbehind assertions, named groups, and Unicode properties, storing them in a feature hash.
 Finally, it calculates a rough "complexity" classification based on pattern length and detected features-returning a hash reference that describes the regex's structure, estimated lengths, and complexity level.
 
-#### API SPECIFICATION
+#### Api Specification
 
 ##### Input
 
-```perl
+```
 # Compatible with Params::Validate::Strict:
 {}
 ```
@@ -431,7 +431,7 @@ Finally, it calculates a rough "complexity" classification based on pattern leng
 }
 ```
 
-### create\_random\_string
+### Create\_Random\_String
 
 For consistency with [Data::Random::String](https://metacpan.org/pod/Data%3A%3ARandom%3A%3AString).
 
@@ -439,7 +439,7 @@ For consistency with [Data::Random::String](https://metacpan.org/pod/Data%3A%3AR
 print Data::Random::String::Matches->create_random_string(length => 3, regex => '\d{3}'), "\n";
 ```
 
-#### API SPECIFICATION
+#### Api Specification
 
 ##### Input
 

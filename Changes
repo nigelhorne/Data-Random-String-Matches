@@ -10,6 +10,11 @@ Revision history for Data-Random-String-Matches
 
 	[ Bug Fixes ]
 	- Fixed random-string --unique, which had no effect
+	- suggest_simpler_pattern() no longer suggests removing lookarounds, which changed the strings
+	- suggest_simpler_pattern() notices all backreferences
+	- generate_many() now gives reproducible unique batches when a seed is set
+	- pattern_info() no longer reports features which are not there
+	- pattern_info() lengths are now much more accurate
 	- Fixed backreferences to groups which were left out, e.g. (a)?\1
 	- Fixed character classes and groups containing \\], brackets or a leading ]
 	- Fixed \D and \W within a class, ranges with escaped ends such as [\x41-\x43] and [^\S]

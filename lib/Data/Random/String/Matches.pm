@@ -523,17 +523,17 @@ sub generate_many {
 		my $attempts = 0;
 		my $max_attempts = $count * 100;	# Reasonable limit
 
-		while (keys %seen < $count && $attempts < $max_attempts) {
+		# Keep the order of generation, since the order of hash keys would
+		# differ each time, even with the same seed
+		while (@results < $count && $attempts < $max_attempts) {
 			my $str = $self->generate();
-			$seen{$str} = 1;
+			push @results, $str unless $seen{$str}++;
 			$attempts++;
 		}
 
-		if (keys %seen < $count) {
-			carp 'Only generated ', (scalar keys %seen), " unique strings out of $count requested";
+		if (@results < $count) {
+			carp 'Only generated ', scalar(@results), " unique strings out of $count requested";
 		}
-
-		@results = keys %seen;
 	} else {
 		# Generate any strings (may have duplicates)
 		push @results, $self->generate() for (1 .. $count);
@@ -655,8 +655,7 @@ sub suggest_simpler_pattern {
 	}
 
 	# Suggest removing unnecessary backreferences
-	if ($info->{features}{has_backreferences} && $pattern =~ /(\(\w+\)).*\\\d+/) {
-		my $simpler = $pattern;
+	if ($info->{features}{has_backreferences}) {
 		# Can't automatically simplify backreferences, but can suggest
 		return {
 			pattern => undef,
@@ -717,22 +716,37 @@ sub suggest_simpler_pattern {
 		}
 	}
 
-	# Suggest removing lookaheads/lookbehinds for generation
+	# Lookarounds
 	if ($info->{features}{has_lookahead} || $info->{features}{has_lookbehind}) {
-		my $simpler = $pattern;
-		$simpler =~ s/\(\?[=!].*?\)//g;   # Remove lookaheads
-		$simpler =~ s/\(\?<[=!].*?\)//g;  # Remove lookbehinds
+		my $kind = join(' and ',
+			($info->{features}{has_lookahead} ? 'lookaheads' : ()),
+			($info->{features}{has_lookbehind} ? 'lookbehinds' : ()));
 
-		if ($simpler ne $pattern) {
+		# Lookarounds at the edges can be written as ordinary groups.  There
+		# is no equivalent for any others, which are still there afterwards
+		if ($self->{parse_str} !~ /\(\?<?[=!]/) {
+			my ($flags) = "$self->{regex}" =~ /^\(\?(\^?[a-z-]*):/;
+			my $simpler = $self->{parse_str};
+			$simpler = "(?$flags:$simpler)" if $pattern =~ /^\(\?\^/;
+
 			return {
 				pattern => $simpler,
-				reason  => 'Lookaheads/lookbehinds add complexity but don\'t contribute to generated strings.',
+				reason  => "The $kind at the edge of the pattern can be written as ordinary groups.",
 				tips    => [
-					'Lookaheads are great for validation, not generation',
-					'The simplified pattern generates the same strings',
+					'The replacement pattern generates the same strings',
+					'Keep the original if you need to match only the part outside the lookaround',
 				],
 			};
 		}
+
+		return {
+			pattern => undef,
+			reason  => "The $kind restrict what may be generated, so candidates are tried until one matches.",
+			tips    => [
+				'Write what is wanted directly where you can, to avoid retries',
+				'Removing a lookaround would change which strings are generated',
+			],
+		};
 	}
 
 	# Check for Unicode when ASCII would work
@@ -849,17 +863,22 @@ sub pattern_info {
 	my $pattern = $self->{'regex_str'};
 
 	# Calculate approximate min/max lengths
-	my ($min_len, $max_len) = $self->_estimate_length($pattern);
+	my ($min_len, $max_len) = $self->_estimate_length($self->{parse_str});
 
-	# Detect pattern features
+	# Detect pattern features.  Escapes and classes are replaced in a copy
+	# of the pattern, so that what is within them is not mistaken for syntax
+	my @tokens = $self->_tokenize($pattern);
+	my $syntax = join('', map { /\A\\[pxgkN]\z/ ? "\x01" : length($_) > 1 ? 'x' : $_ } @tokens);
+	$syntax =~ s/\x01(?:\{[^}]*\})?/x/g;	# \p{L} and \x{12} are not quantified atoms
+
 	my %features = (
-		has_alternation     => ($pattern =~ /\|/ ? 1 : 0),
-		has_backreferences  => ($pattern =~ /(\\[1-9]|\\k[<{']|\\g[{\d-])/ ? 1 : 0),
-		has_unicode         => ($pattern =~ /\\p\{/ ? 1 : 0),
-		has_lookahead       => ($pattern =~ /\(\?[=!]/ ? 1 : 0),
-		has_lookbehind      => ($pattern =~ /\(\?<[=!]/ ? 1 : 0),
-		has_named_groups    => ($pattern =~ /\(\?</ ? 1 : 0),
-		has_possessive      => ($pattern =~ /(?:[+*?]\+|\{\d+(?:,\d*)?\}\+)/ ? 1 : 0),
+		has_alternation     => ($syntax =~ /\|/ ? 1 : 0),
+		has_backreferences  => ((grep { /\A\\[1-9gk]\z/ } @tokens) ? 1 : 0),
+		has_unicode         => ((grep { /\A(?:\\p\z|\[.*\\p\{)/s } @tokens) ? 1 : 0),
+		has_lookahead       => ($syntax =~ /\(\?[=!]/ ? 1 : 0),
+		has_lookbehind      => ($syntax =~ /\(\?<[=!]/ ? 1 : 0),
+		has_named_groups    => ($syntax =~ /\(\?(?:P?<(?![=!])|')/ ? 1 : 0),
+		has_possessive      => ($syntax =~ /(?:[+*?]|\{\d*(?:,\d*)?\})\+/ ? 1 : 0),
 	);
 
 	my $info = {
@@ -876,51 +895,106 @@ sub pattern_info {
 	return $info;
 }
 
+# The shortest and longest strings which generation would give for a pattern.
+# $groups holds the lengths of the groups seen so far, for backreferences
 sub _estimate_length {
-	my ($self, $pattern) = @_;
+	my ($self, $pattern, $groups) = @_;
 
-	# Remove anchors and modifiers
-	$pattern =~ s/^\(\?\^?[iumsx-]*:(.*)\)$/$1/;
-	$pattern =~ s/^\^//;
-	$pattern =~ s/\$//;
+	$groups //= { count => 0 };
 
-	my $min = 0;
-	my $max = 0;
+	my @ranges = map { [ $self->_sequence_length($_, $groups) ] } $self->_split_alternatives($pattern);
 
-	# Simple heuristic - count fixed characters and quantifiers
-	my $last_was_atom = 0;	# Handle cases like \d{3} where the quantifier modifies the atom count
-	while ($pattern =~ /([^+*?{}\[\]\\])|\\[dwsWDN]|\[([^\]]+)\]|\{(\d+)(?:,(\d+))?\}/g) {
-		if (defined $1 || (defined $2 && $2)) {
-			$min++;
-			$max++;
-			$last_was_atom = 1;
-		} elsif (defined $3) {
-			if ($last_was_atom) {
-				# Replace the last atom’s contribution
-				$min += $3 - 1;
-				$max += (defined $4 ? $4 : $3) - 1;
-				$last_was_atom = 0;
-			} else {
-				# No preceding atom? assume standalone
-				$min += $3;
-				$max += defined $4 ? $4 : $3;
-			}
-		}
+	my ($min, $max) = @{$ranges[0]};
+	for my $range (@ranges) {
+		$min = $range->[0] if $range->[0] < $min;
+		$max = $range->[1] if $range->[1] > $max;
 	}
 
-	# Account for +, *, ?
-	my $plus_count = () = $pattern =~ /\+/g;
-	my $star_count = () = $pattern =~ /\*/g;
-	my $question_count = () = $pattern =~ /\?/g;
+	return ($min, $max);
+}
 
-	$min += $plus_count;  # + means at least 1
-	$max += ($plus_count * 5) + ($star_count * 5);  # Assume max 5 repetitions
-	$min -= $question_count;  # ? makes things optional
+# As _estimate_length, for a pattern with no alternation outside of groups
+sub _sequence_length {
+	my ($self, $pattern, $groups) = @_;
 
-	$min = 0 if $min < 0;
-	$max = $min + 50 if $max < $min;  # Ensure max >= min
+	my ($min, $max) = (0, 0);
+
+	pos($pattern) = 0;
+	while (pos($pattern) < length($pattern)) {
+		my @atom = (1, 1);	# Most things are one character
+
+		if ($pattern =~ /\G(?=\()/gc) {
+			my $start = pos($pattern);
+			my $end = $self->_find_matching_paren($pattern, $start);
+			last if $end == -1;
+
+			@atom = $self->_group_length(substr($pattern, $start + 1, $end - $start - 1), $groups);
+			pos($pattern) = $end + 1;
+		} elsif ($pattern =~ /\G\\([1-9])/gc) {
+			@atom = @{$groups->{$1} // [ 0, 0 ]};
+		} elsif ($pattern =~ /\G\\g(?:\{\s*(-?\d+)\s*\}|(-?\d+))/gc) {
+			my $number = $1 // $2;
+			$number += $groups->{count} + 1 if $number < 0;
+			@atom = @{$groups->{$number} // [ 0, 0 ]};
+		} elsif ($pattern =~ /\G\\[kg](?:<\s*(\w+)\s*>|\{\s*(\w+)\s*\}|'(\w+)')/gc) {
+			@atom = @{$groups->{'name ' . ($1 // $2 // $3)} // [ 0, 0 ]};
+		} elsif ($pattern =~ /\G(?:\\[bBAzZ]|[\^\$])/gc) {
+			@atom = (0, 0);
+		} elsif ($pattern !~ /\G\\[pP](?:\{[^}]*\}|\w)/gc
+		      && $pattern !~ /\G\\x(?:\{[^}]*\}|[0-9A-Fa-f]{0,2})/gc
+		      && $pattern !~ /\G\\./gcs) {
+			if ($pattern =~ /\G(?=\[)/gc && (my $end = $self->_find_matching_bracket($pattern, pos($pattern))) != -1) {
+				pos($pattern) = $end + 1;
+			} else {
+				$pattern =~ /\G./gcs;
+			}
+		}
+
+		# The same number of repetitions as _handle_quantifier chooses
+		my ($least, $most) = (1, 1);
+		if ($pattern =~ /\G([+*?])[+?]?/gc) {
+			($least, $most) = $1 eq '+' ? (1, 5) : $1 eq '*' ? (0, 5) : (0, 1);
+		} elsif ($pattern =~ /\G\{(\d+)(,(\d*))?\}[+?]?/gc) {
+			$least = $1;
+			$most = !defined($2) ? $1 : length($3) ? $3 : $1 + 4;
+		} elsif ($pattern =~ /\G\{,(\d+)\}[+?]?/gc) {
+			($least, $most) = (0, $1);
+		}
+
+		$min += $atom[0] * $least;
+		$max += $atom[1] * $most;
+	}
 
 	return ($min, $max);
+}
+
+# The length of what is within a pair of parentheses
+sub _group_length {
+	my ($self, $content, $groups) = @_;
+
+	# Comments and inline flags generate nothing
+	return (0, 0) if $content =~ /^\?(?:#|\^?[a-z-]*$)/;
+
+	# Nor do assertions that look ahead or behind, though groups in them are numbered
+	if ($content =~ /^\?<?[=!]/) {
+		$groups->{count} += $self->_count_captures($content);
+		return (0, 0);
+	}
+
+	my ($number, $name);
+	if ($content =~ s/^\?(?:P?<(\w+)>|'(\w+)')//) {
+		$name = $1 // $2;
+		$number = ++$groups->{count};
+	} elsif ($content !~ s/^\?(?:\^?[a-z-]*:|>)//) {
+		$number = ++$groups->{count};
+	}
+
+	my @range = $self->_estimate_length($content, $groups);
+
+	$groups->{$number} = \@range if defined $number;
+	$groups->{"name $name"} = \@range if defined $name;
+
+	return @range;
 }
 
 sub _calculate_complexity {
