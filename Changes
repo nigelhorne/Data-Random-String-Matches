@@ -1,5 +1,10 @@
 Revision history for Data-Random-String-Matches
 
+0.06
+	[ Bug Fixes ]
+	- Lazy quantifiers are now supported
+	- Backreferences may now be quantified
+
 0.05	Sun Nov 29 09:34:43 PM EST 2026
 	[ Bug Fixes ]
 	- Fix RT#171399

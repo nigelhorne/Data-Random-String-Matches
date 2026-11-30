@@ -9,7 +9,7 @@ use Carp qw(carp croak);
 use Params::Get;
 use utf8;
 
-our $VERSION = '0.05';
+our $VERSION = '0.06';
 
 =head1 NAME
 
@@ -118,6 +118,8 @@ a wide range of regex features.
 
 =item * C<++>, C<*+>, C<?+>, C<{n,m}+> - possessive quantifiers
 
+=item * C<+?>, C<*?>, C<??>, C<{n,m}?> - lazy quantifiers
+
 =back
 
 =head2 Grouping and Alternation
@@ -135,6 +137,8 @@ a wide range of regex features.
 =item * C<\1> to C<\9> - backreferences, with groups numbered by their opening parenthesis
 
 =item * C<\k<name>> - named backreference
+
+=item * Backreferences may be quantified, as in C<(a)\1{2}>
 
 =back
 
@@ -798,21 +802,18 @@ sub _parse_sequence {
 			if ($next =~ /[1-9]/) {
 				# Backreference
 				my $ref_num = $next;
-				if (exists $self->{backrefs}{$ref_num}) {
-					$result .= $self->{backrefs}{$ref_num};
-				} else {
-					croak "Backreference \\$ref_num used before group defined";
-				}
+				croak "Backreference \\$ref_num used before group defined" unless exists $self->{backrefs}{$ref_num};
+				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $i, sub { $self->{backrefs}{$ref_num} });
+				$result .= $generated;
+				$i = $new_i;
 			} elsif ($next eq 'k' && substr($pattern, $i+1, 1) eq '<') {
 				# Named backreference \k<name>
 				my $end = index($pattern, '>', $i+2);
 				my $name = substr($pattern, $i+2, $end-$i-2);
-				if (exists $self->{named_refs}{$name}) {
-					$result .= $self->{named_refs}{$name};
-				} else {
-					croak "Named backreference \\k<$name> used before group defined";
-				}
-				$i = $end;
+				croak "Named backreference \\k<$name> used before group defined" unless exists $self->{named_refs}{$name};
+				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $end, sub { $self->{named_refs}{$name} });
+				$result .= $generated;
+				$i = $new_i;
 			} elsif ($next eq 'p' && substr($pattern, $i+1, 1) eq '{') {
 				# Unicode property \p{L}, \p{N}, etc.
 				my $end = index($pattern, '}', $i+2);
@@ -823,18 +824,18 @@ sub _parse_sequence {
 				$result .= $generated;
 				$i = $new_i;
 			} elsif ($next eq 'd') {
-				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $i, sub { int(rand(10)) }, 1);
+				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $i, sub { int(rand(10)) });
 				$result .= $generated;
 				$i = $new_i;
 			} elsif ($next eq 'w') {
 				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $i, sub {
 					my @chars = ('a'..'z', 'A'..'Z', '0'..'9', '_');
 					$chars[int(rand(@chars))];
-				}, 1);
+				});
 				$result .= $generated;
 				$i = $new_i;
 			} elsif ($next eq 's') {
-				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $i, sub { ' ' }, 1);
+				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $i, sub { ' ' });
 				$result .= $generated;
 				$i = $new_i;
 			} elsif ($next eq 'D') {
@@ -868,7 +869,7 @@ sub _parse_sequence {
 			my $class = substr($pattern, $i+1, $end-$i-1);
 			my ($generated, $new_i) = $self->_handle_quantifier($pattern, $end, sub {
 				$self->_random_from_class($class);
-			}, 1);
+			});
 			$result .= $generated;
 			$i = $new_i + 1;
 		} elsif ($char eq '(') {
@@ -937,8 +938,8 @@ sub _parse_sequence {
 				}
 			}
 
-			# Handle quantifier after group (including possessive)
-			my ($final_generated, $new_i) = $self->_handle_quantifier($pattern, $end, sub { $generated }, 1);
+			# Handle quantifier after group
+			my ($final_generated, $new_i) = $self->_handle_quantifier($pattern, $end, sub { $generated });
 			$result .= $final_generated;
 			$i = $new_i + 1;
 		} elsif ($char eq '.') {
@@ -964,77 +965,51 @@ sub _parse_sequence {
 }
 
 sub _handle_quantifier {
-	my ($self, $pattern, $pos, $generator, $check_possessive) = @_;
-	$check_possessive //= 1;	# Default to checking for possessive
+	my ($self, $pattern, $pos, $generator) = @_;
 
 	my $next = substr($pattern, $pos + 1, 1);
-	my $is_possessive = 0;
-
-	# Check for possessive quantifier (+)
-	if ($check_possessive && $pos + 2 < length($pattern)) {
-		my $after_next = substr($pattern, $pos + 2, 1);
-		if (($next =~ /[+*?]/ || $next eq '}') && $after_next eq '+') {
-			$is_possessive = 1;
-		}
-	}
+	my $end = $pos + 1;	# Last character of the quantifier
+	my $count;
 
 	if ($next eq '{') {
-		my $end = index($pattern, '}', $pos + 2);
+		$end = index($pattern, '}', $pos + 2);
 		croak "Unmatched '{' at position $pos in pattern: $pattern" if ($end == -1);
 		my $quant = substr($pattern, $pos + 2, $end - $pos - 2);
 
-		# Check for possessive after }
-		if ($check_possessive && $end + 1 < length($pattern) && substr($pattern, $end + 1, 1) eq '+') {
-			$is_possessive = 1;
-			$end++;
-		}
-
-		my $result = '';
 		if ($quant =~ /^(\d+)$/) {
 			# Exact: {n}
-			$result .= $generator->() for (1 .. $1);
+			$count = $1;
 		} elsif ($quant =~ /^(\d+),(\d+)$/) {
 			# Range: {n,m}
-			my $count = $1 + int(rand($2 - $1 + 1));
-			$result .= $generator->() for (1 .. $count);
+			$count = $1 + int(rand($2 - $1 + 1));
 		} elsif ($quant =~ /^(\d+),$/) {
 			# Minimum: {n,}
-			my $count = $1 + int(rand(5));
-			$result .= $generator->() for (1 .. $count);
+			$count = $1 + int(rand(5));
+		} else {
+			$count = 0;
 		}
-		return ($result, $end);
 	} elsif ($next eq '+') {
-		# One or more (possessive: ++)
-		my $actual_end = $pos + 1;
-		if ($is_possessive) {
-			$actual_end++;
-		}
-		my $count = 1 + int(rand(5));
-		my $result = '';
-		$result .= $generator->() for (1 .. $count);
-		return ($result, $actual_end);
+		# One or more
+		$count = 1 + int(rand(5));
 	} elsif ($next eq '*') {
-		# Zero or more (possessive: *+)
-		my $actual_end = $pos + 1;
-		if ($is_possessive) {
-			$actual_end++;
-		}
-		my $count = int(rand(6));
-		my $result = '';
-		$result .= $generator->() for (1 .. $count);
-		return ($result, $actual_end);
+		# Zero or more
+		$count = int(rand(6));
 	} elsif ($next eq '?') {
-		# Zero or one (possessive: ?+)
-		my $actual_end = $pos + 1;
-		if ($is_possessive) {
-			$actual_end++;
-		}
-		my $result = rand() < 0.5 ? $generator->() : '';
-		return ($result, $actual_end);
+		# Zero or one
+		$count = rand() < 0.5 ? 1 : 0;
 	} else {
 		# No quantifier
 		return ($generator->(), $pos);
 	}
+
+	# Skip over a lazy (?) or possessive (+) modifier: they affect how a
+	# string is matched, not which whole strings can be generated
+	$end++ if substr($pattern, $end + 1, 1) =~ /^[?+]$/;
+
+	my $result = '';
+	$result .= $generator->() for (1 .. $count);
+
+	return ($result, $end);
 }
 
 sub _handle_alternation {

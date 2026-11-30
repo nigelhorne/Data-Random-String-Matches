@@ -81,6 +81,7 @@ a wide range of regex features.
 - `*` - zero or more (0-5 times)
 - `?` - zero or one
 - `++`, `*+`, `?+`, `{n,m}+` - possessive quantifiers
+- `+?`, `*?`, `??`, `{n,m}?` - lazy quantifiers
 
 ### Grouping and Alternation
 
@@ -90,6 +91,7 @@ a wide range of regex features.
 - `(?<name`...)> - named capturing group
 - `\1` to `\9` - backreferences, with groups numbered by their opening parenthesis
 - `\k<name`> - named backreference
+- Backreferences may be quantified, as in `(a)\1{2}`
 
 ### Lookaheads and Lookbehinds
 
