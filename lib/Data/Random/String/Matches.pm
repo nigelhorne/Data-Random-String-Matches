@@ -9,7 +9,7 @@ use Carp qw(carp croak);
 use Params::Get;
 use utf8;
 
-our $VERSION = '0.04';
+our $VERSION = '0.05';
 
 =head1 NAME
 
@@ -47,12 +47,12 @@ Data::Random::String::Matches - Generate random strings matching a regex
 	# Possessive
 	$gen = Data::Random::String::Matches->new(qr/\d++[A-Z]/);
 
-	# Lookaheads
-	$gen = Data::Random::String::Matches->new(qr/\d{3}(?=[A-Z])/);
+	# Lookaheads (see LIMITATIONS)
+	$gen = Data::Random::String::Matches->new(qr/\d{3}(?=[A-Z])[A-Z]/);
 
 	# Combined
 	$gen = Data::Random::String::Matches->new(
-    		qr/(?<prefix>\p{Lu}{2})\d++\k<prefix>(?=[A-Z])/
+    		qr/(?<prefix>\p{Lu}{2})\d++\k<prefix>(?=[A-Z])[A-Z]/
 	);
 
 	# Consistency with Legacy software
@@ -96,6 +96,8 @@ a wide range of regex features.
 
 =item * C<\t>, C<\n>, C<\r> - tab, newline, carriage return
 
+=item * C<\p{L}>, C<\p{Lu}>, C<\p{Ll}>, C<\p{N}>, C<\p{Nd}>, C<\p{P}>, C<\p{S}>, C<\p{Z}> - Unicode properties
+
 =back
 
 =head2 Quantifiers
@@ -114,6 +116,8 @@ a wide range of regex features.
 
 =item * C<?> - zero or one
 
+=item * C<++>, C<*+>, C<?+>, C<{n,m}+> - possessive quantifiers
+
 =back
 
 =head2 Grouping and Alternation
@@ -126,7 +130,11 @@ a wide range of regex features.
 
 =item * C<|> - alternation (e.g., C<cat|dog|bird>)
 
-=item * C<\1>, C<\2>, etc. - backreferences
+=item * C<(?<name>...)> - named capturing group
+
+=item * C<\1> to C<\9> - backreferences, with groups numbered by their opening parenthesis
+
+=item * C<\k<name>> - named backreference
 
 =back
 
@@ -146,13 +154,15 @@ a wide range of regex features.
 
 =over 4
 
-=item * Lookaheads and lookbehinds ((?=...), (?!...)) are not supported
+=item * Lookaheads and lookbehinds are skipped, not solved.
+The rest of the pattern must satisfy them,
+for example C<\d(?=[A-Z])[A-Z]>.
+Strings are matched against the whole pattern, so one such as
+C<\d(?=[A-Z])>, which needs text outside the match, cannot be generated.
 
-=item * Named groups ((?<name>...)) are not supported
+=item * Negated Unicode properties (C<\P{...}>) are not supported
 
-=item * Possessive quantifiers (*+, ++) are not supported
-
-=item * Unicode properties (\p{L}, \p{N}) are not supported
+=item * Other Unicode properties are treated as ASCII letters
 
 =item * Some complex nested patterns may not work correctly with smart parsing
 
@@ -675,11 +685,7 @@ sub _build_from_pattern {
 	# Handle (?^:...), (?i:...), (?-i:...) etc
 	$pattern =~ s/^\(\?\^?[iumsx-]*:(.*)\)$/$1/;
 
-	# Remove anchors (they're handled by the regex match itself)
-	$pattern =~ s/^\^//;
-	$pattern =~ s/\$//;
-
-	return $self->_parse_sequence($pattern);
+	return $self->_handle_alternation($pattern);
 }
 
 sub _parse_sequence {
@@ -785,7 +791,6 @@ sub _parse_sequence {
 			my $is_capturing = 1;
 			my $is_lookahead = 0;
 			my $is_lookbehind = 0;
-			my $is_negative = 0;
 			my $group_name = undef;
 
 			if ($group_content =~ /^\?:/) {
@@ -804,7 +809,6 @@ sub _parse_sequence {
 			} elsif ($group_content =~ /^\?!/) {
 				# Negative lookahead (?!...)
 				$is_lookahead = 1;
-				$is_negative = 1;
 				$is_capturing = 0;
 				$group_content = substr($group_content, 2);
 			} elsif ($group_content =~ /^\?<=/) {
@@ -815,41 +819,27 @@ sub _parse_sequence {
 			} elsif ($group_content =~ /^\?<!/) {
 				# Negative lookbehind (?<!...)
 				$is_lookbehind = 1;
-				$is_negative = 1;
 				$is_capturing = 0;
 				$group_content = substr($group_content, 3);
 			}
 
-			# Handle lookaheads/lookbehinds
-			if ($is_lookahead) {
-				# For positive lookahead, generate the pattern but don't advance
-				# For negative lookahead, avoid the pattern
-				if (!$is_negative) {
-					# Generate what the lookahead expects but don't consume it
-					# This is a simplification - we just note the constraint
-				}
-				# Lookaheads don't add to the result
-				$i = $end + 1;
-				next;
-			} elsif ($is_lookbehind) {
-				# Lookbehinds check what came before
-				# For generation, we can mostly ignore them
+			# Lookaheads and lookbehinds are skipped: they add nothing to the
+			# result, but any groups within them still take a number
+			if ($is_lookahead || $is_lookbehind) {
+				$self->{group_counter} += $self->_count_captures($group_content);
 				$i = $end + 1;
 				next;
 			}
 
-			# Check for alternation
-			my $generated;
-			if ($group_content =~ /\|/) {
-				$generated = $self->_handle_alternation($group_content);
-			} else {
-				$generated = $self->_parse_sequence($group_content);
-			}
+			# Groups are numbered by their opening parenthesis, so take
+			# the number before parsing any nested groups
+			my $group_num = $is_capturing ? ++$self->{group_counter} : undef;
+
+			my $generated = $self->_handle_alternation($group_content);
 
 			# Store backreference if capturing
 			if ($is_capturing) {
-				$self->{group_counter}++;
-				$self->{backrefs}{$self->{group_counter}} = $generated;
+				$self->{backrefs}{$group_num} = $generated;
 
 				if (defined $group_name) {
 					$self->{named_refs}{$group_name} = $generated;
@@ -868,10 +858,6 @@ sub _parse_sequence {
 			});
 			$result .= $generated;
 			$i = $new_i + 1;
-		} elsif ($char eq '|') {
-			# Alternation at top level - just return what we have
-			# (This is handled by _handle_alternation for groups)
-			last;
 		} elsif ($char =~ /[+*?]/ || $char eq '{') {
 			# Quantifier without preceding element - shouldn't happen in valid regex
 			croak "$pattern: Quantifier '$char' without preceding element";
@@ -967,30 +953,69 @@ sub _handle_quantifier {
 sub _handle_alternation {
 	my ($self, $pattern) = @_;
 
-	# Split on | but respect groups
-	my @alternatives;
-	my $current = '';
-	my $depth = 0;
-
-	for my $char (split //, $pattern) {
-		if ($char eq '(') {
-			$depth++;
-			$current .= $char;
-		} elsif ($char eq ')') {
-			$depth--;
-			$current .= $char;
-		} elsif ($char eq '|' && $depth == 0) {
-			push @alternatives, $current;
-			$current = '';
-		} else {
-			$current .= $char;
-		}
-	}
-	push @alternatives, $current if length($current);
+	my @alternatives = $self->_split_alternatives($pattern);
 
 	# Choose one alternative randomly
-	my $chosen = $alternatives[int(rand(@alternatives))];
-	return $self->_parse_sequence($chosen);
+	my $choice = int(rand(@alternatives));
+	my $chosen = $alternatives[$choice];
+
+	# Remove anchors (they're handled by the regex match itself)
+	$chosen =~ s/^\^//;
+	$chosen =~ s/(?<!\\)((?:\\\\)*)\$$/$1/;
+
+	# Groups in the alternatives not chosen still take a number
+	$self->{group_counter} += $self->_count_captures($_) for @alternatives[0 .. $choice - 1];
+	my $result = $self->_parse_sequence($chosen);
+	$self->{group_counter} += $self->_count_captures($_) for @alternatives[$choice + 1 .. $#alternatives];
+
+	return $result;
+}
+
+# Split a pattern into tokens: escapes, whole character classes and
+# single characters, so that metacharacters can be reliably found
+sub _tokenize {
+	my ($self, $pattern) = @_;
+
+	return $pattern =~ /\G(\\.|\[\^?\]?(?:\\.|\[:\^?\w+:\]|[^\]\\])*\]|.)/gs;
+}
+
+# Split on those | which are not within a group or a character class
+sub _split_alternatives {
+	my ($self, $pattern) = @_;
+
+	my @alternatives = ('');
+	my $depth = 0;
+
+	for my $token ($self->_tokenize($pattern)) {
+		if ($token eq '|' && $depth == 0) {
+			push @alternatives, '';
+			next;
+		}
+		if ($token eq '(') {
+			$depth++;
+		} elsif ($token eq ')') {
+			$depth--;
+		}
+		$alternatives[-1] .= $token;
+	}
+
+	return @alternatives;
+}
+
+# Count the capturing groups, plain and named, within a pattern
+sub _count_captures {
+	my ($self, $pattern) = @_;
+
+	my @tokens = $self->_tokenize($pattern);
+	my $count = 0;
+
+	for my $i (0 .. $#tokens) {
+		next unless $tokens[$i] eq '(';
+		my $rest = join('', @tokens[$i + 1 .. $#tokens]);
+		$count++ if $rest !~ /^\?/ || $rest =~ /^\?<(?![=!])/;
+	}
+
+	return $count;
 }
 
 sub _find_matching_bracket {
@@ -1182,21 +1207,11 @@ Nigel Horne, C<< <njh at nigelhorne.com> >>
 
 =head1 LICENCE AND COPYRIGHT
 
-Copyright 2025 Nigel Horne.
+Copyright 2025-2026 Nigel Horne.
 
-Usage is subject to licence terms.
-
-The licence terms of this software are as follows:
-
-=over 4
-
-=item * Personal single user, single computer use: GPL2
-
-=item * All other users (including Commercial, Charity, Educational, Government)
-  must apply in writing for a licence for use from Nigel Horne at the
-  above e-mail.
-
-=back
+Usage is subject to the GPL2 licence terms.
+If you use it,
+please let me know.
 
 =cut
 

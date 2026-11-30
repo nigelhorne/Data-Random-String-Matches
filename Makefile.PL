@@ -17,7 +17,7 @@ WriteMakefile(
 	VERSION_FROM	=> 'lib/Data/Random/String/Matches.pm',
 	ABSTRACT_FROM	=> 'lib/Data/Random/String/Matches.pm',
 	((defined($ExtUtils::MakeMaker::VERSION) && ($ExtUtils::MakeMaker::VERSION >= 6.3002))
-		? ('LICENSE'=> 'GPL')
+		? ('LICENSE'=> 'gpl_2')
 		: ()),
 	'LIBS' => [''],	# e.g., '-lm'
 	'DEFINE' => '',	# e.g., '-DHAVE_SOMETHING'
