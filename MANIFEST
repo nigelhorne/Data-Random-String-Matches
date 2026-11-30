@@ -17,6 +17,7 @@ t/advanced_regex.t
 t/anchors-atomic-flags.t
 t/cli.t
 t/comment-spelling.t
+t/end-and-named-refs.t
 t/eof.t
 t/eol.t
 t/escapes-posix.t

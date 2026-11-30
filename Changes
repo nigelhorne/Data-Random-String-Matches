@@ -7,6 +7,7 @@ Revision history for Data-Random-String-Matches
 	- Fixed backreferences to groups which were left out, e.g. (a)?\1
 	- Added support for \S, \b, \B, \x and POSIX classes
 	- Added support for \A, \z, atomic groups and inline flags such as (?i)
+	- Added support for \Z, \k{name} and \g{name}
 
 0.05	Sun Nov 29 09:34:43 PM EST 2026
 	[ Bug Fixes ]

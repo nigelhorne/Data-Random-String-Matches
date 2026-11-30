@@ -72,7 +72,7 @@ a wide range of regex features.
 - `\W` - non-word character
 - `\S` - non-whitespace
 - `\b`, `\B` - word boundary and non-boundary
-- `\A`, `\z` - start and end of string
+- `\A`, `\z`, `\Z` - start and end of string, `\Z` also allowing a final newline
 - `\x41`, `\x{263A}` - characters given in hexadecimal
 - `\t`, `\n`, `\r` - tab, newline, carriage return
 - `\p{L}`, `\p{Lu}`, `\p{Ll}`, `\p{N}`, `\p{Nd}`, `\p{P}`, `\p{S}`, `\p{Z}` - Unicode properties
@@ -97,7 +97,7 @@ a wide range of regex features.
 - `|` - alternation (e.g., `cat|dog|bird`)
 - `(?<name`...)> - named capturing group
 - `\1` to `\9` - backreferences, with groups numbered by their opening parenthesis
-- `\k<name`> - named backreference
+- `\k<name>`, `\k{name}`, `\g{name}` - named backreference
 - Backreferences may be quantified, as in `(a)\1{2}`
 
 ### Lookaheads and Lookbehinds
@@ -167,7 +167,7 @@ Parses the regex and builds a matching string directly. Faster and more reliable
 than brute force, but may not handle all edge cases.
 A backreference to a group which was left out, as can happen with `(a)?\1`,
 cannot match, so it tries again, up to 1000 times.
-For patterns with lookarounds, word boundaries, `\A`, `\z`, atomic groups
+For patterns with lookarounds, word boundaries, `\A`, `\z`, `\Z`, atomic groups
 or inline flags it tries up to 1000 times to build a string which
 matches, then croaks.
 

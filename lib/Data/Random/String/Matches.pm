@@ -100,7 +100,7 @@ a wide range of regex features.
 
 =item * C<\b>, C<\B> - word boundary and non-boundary
 
-=item * C<\A>, C<\z> - start and end of string
+=item * C<\A>, C<\z>, C<\Z> - start and end of string, C<\Z> also allowing a final newline
 
 =item * C<\x41>, C<\x{263A}> - characters given in hexadecimal
 
@@ -150,7 +150,7 @@ a wide range of regex features.
 
 =item * C<\1> to C<\9> - backreferences, with groups numbered by their opening parenthesis
 
-=item * C<\k<name>> - named backreference
+=item * C<\k<name>>, C<\k{name}>, C<\g{name}> - named backreference
 
 =item * Backreferences may be quantified, as in C<(a)\1{2}>
 
@@ -258,9 +258,9 @@ sub _prepare_pattern {
 	# Remove regex delimiters and modifiers, e.g. (?^:...) or (?^i:...)
 	my ($flags, $body) = "$self->{regex}" =~ /^\(\?(\^?[a-z-]*):(.*)\)$/s;
 
-	# Lookarounds, \b, \B, \A, \z, atomic groups and inline flags restrict
+	# Lookarounds, \b, \B, \A, \z, \Z, atomic groups and inline flags restrict
 	# what can be generated
-	$self->{has_assertion} = $body =~ /\(\?(?:<?[=!]|>|\^?[a-z-]*\))|\\[bBAz]/ ? 1 : 0;
+	$self->{has_assertion} = $body =~ /\(\?(?:<?[=!]|>|\^?[a-z-]*\))|\\[bBAzZ]/ ? 1 : 0;
 	$self->{parse_str} = $body;
 	$self->{full_regex} = $self->{regex};
 
@@ -388,7 +388,7 @@ Parses the regex and builds a matching string directly. Faster and more reliable
 than brute force, but may not handle all edge cases.
 A backreference to a group which was left out, as can happen with C<(a)?\1>,
 cannot match, so it tries again, up to 1000 times.
-For patterns with lookarounds, word boundaries, C<\A>, C<\z>, atomic groups
+For patterns with lookarounds, word boundaries, C<\A>, C<\z>, C<\Z>, atomic groups
 or inline flags it tries up to 1000 times to build a string which
 matches, then croaks.
 
@@ -706,7 +706,7 @@ sub pattern_info {
 	# Detect pattern features
 	my %features = (
 		has_alternation     => ($pattern =~ /\|/ ? 1 : 0),
-		has_backreferences  => ($pattern =~ /(\\[1-9]|\\k<)/ ? 1 : 0),
+		has_backreferences  => ($pattern =~ /(\\[1-9]|\\k[<{]|\\g\{)/ ? 1 : 0),
 		has_unicode         => ($pattern =~ /\\p\{/ ? 1 : 0),
 		has_lookahead       => ($pattern =~ /\(\?[=!]/ ? 1 : 0),
 		has_lookbehind      => ($pattern =~ /\(\?<[=!]/ ? 1 : 0),
@@ -834,12 +834,13 @@ sub _parse_sequence {
 				});
 				$result .= $generated;
 				$i = $new_i;
-			} elsif ($next eq 'k' && substr($pattern, $i+1, 1) eq '<') {
-				# Named backreference \k<name>
-				my $end = index($pattern, '>', $i+2);
-				my $name = substr($pattern, $i+2, $end-$i-2);
+			} elsif (($next eq 'k' && substr($pattern, $i+1) =~ /^(<\s*([^\W\d]\w*)\s*>|\{\s*([^\W\d]\w*)\s*\})/)
+			    || ($next eq 'g' && substr($pattern, $i+1) =~ /^(\{\s*()([^\W\d]\w*)\s*\})/)) {
+				# Named backreference \k<name>, \k{name} or \g{name}
+				my $end = $i + length($1);
+				my $name = $2 || $3;
 				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $end, sub {
-					$self->_backref($self->{named_refs}, $name, "Named backreference \\k<$name>");
+					$self->_backref($self->{named_refs}, $name, "Named backreference \\$next\{$name}");
 				});
 				$result .= $generated;
 				$i = $new_i;
@@ -886,7 +887,7 @@ sub _parse_sequence {
 				my ($generated, $new_i) = $self->_handle_quantifier($pattern, $i, sub { $chars[int(rand(@chars))] });
 				$result .= $generated;
 				$i = $new_i;
-			} elsif ($next =~ /^[bBAz]$/) {
+			} elsif ($next =~ /^[bBAzZ]$/) {
 				# Boundaries and anchors add nothing: the result is checked later
 			} elsif ($next eq 'x' && substr($pattern, $i + 1) =~ /^(\{\s*([0-9A-Fa-f]*)\s*\}|([0-9A-Fa-f]{0,2}))/) {
 				# Hexadecimal character, \x41 or \x{263A}
