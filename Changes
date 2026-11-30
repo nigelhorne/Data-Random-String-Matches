@@ -3,6 +3,7 @@ Revision history for Data-Random-String-Matches
 0.06
 	[ Enhancements ]
 	- Added support for lazy quantifiers, such as a+?
+	- Added support for the /x and /xx modifiers and (?x)
 	- Backreferences may now be quantified
 	- Added support for \S, \b, \B, \x and POSIX classes
 	- Added support for \A, \z, \Z, atomic groups and inline flags such as (?i)

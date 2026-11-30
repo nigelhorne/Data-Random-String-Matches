@@ -283,6 +283,7 @@ Print version information and exit.
   (?=...) (?!...)    Lookaheads
   (?<=...) (?<!...)  Lookbehinds
   (?i)               Case insensitive
+  (?x)               Ignore whitespace and comments
 
 See L<Data::Random::String::Matches> for details and limitations.
 

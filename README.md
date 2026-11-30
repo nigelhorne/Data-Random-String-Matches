@@ -133,6 +133,7 @@ Candidates are generated until one matches.
 - `.` - any character (printable ASCII, excluding the space)
 - Literal characters
 - `^` and `$` anchors (stripped during parsing)
+- The `/x` and `/xx` modifiers, and the inline `(?x)` flag: the whitespace and comments which they allow generate nothing
 
 ## Limitations
 

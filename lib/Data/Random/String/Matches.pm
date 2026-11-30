@@ -215,6 +215,8 @@ Candidates are generated until one matches.
 
 =item * C<^> and C<$> anchors (stripped during parsing)
 
+=item * The C</x> and C</xx> modifiers, and the inline C<(?x)> flag: the whitespace and comments which they allow generate nothing
+
 =back
 
 =head1 LIMITATIONS
@@ -312,6 +314,16 @@ sub _prepare_pattern {
 	# Remove regex delimiters and modifiers, e.g. (?^:...) or (?^i:...)
 	my ($flags, $body) = "$self->{regex}" =~ /^\(\?(\^?[a-z-]*):(.*)\)$/s;
 
+	# Whitespace and comments allowed by the x flag are removed before parsing.
+	# A copy of the whole pattern without them is kept for guesses and analysis
+	my ($on) = $flags =~ /^\^?([a-z]*)/;
+	my $stripped = $self->_strip_extended($body, ($on =~ tr/x//));
+	$self->{plain_str} = $self->{regex_str};
+	if ($stripped ne $body) {
+		$body = $stripped;
+		$self->{plain_str} = $self->{regex_str} eq "$self->{regex}" ? "(?$flags:$body)" : $body;
+	}
+
 	# Lookarounds, \b, \B, \A, \z, \Z, atomic groups and inline flags restrict
 	# what can be generated
 	$self->{has_assertion} = $body =~ /\(\?(?:<?[=!]|>|\^?[a-z-]*\))|\\[bBAzZ]/ ? 1 : 0;
@@ -325,6 +337,61 @@ sub _prepare_pattern {
 		$self->{parse_str} = $expanded;
 		$self->{full_regex} = qr/(?$flags:$expanded)/;
 	}
+}
+
+# Remove the whitespace and comments which the x flag allows.  $level is the
+# number of x flags in force; with two, blanks in classes are also ignored
+sub _strip_extended {
+	my ($self, $pattern, $level) = @_;
+
+	my $result = '';
+	my @outer;	# The levels outside of the groups we are within
+
+	pos($pattern) = 0;
+	while (pos($pattern) < length($pattern)) {
+		if ($pattern =~ /\G(\(\?#[^)]*\))/gc) {
+			$result .= $1 unless $level;
+		} elsif ($pattern =~ /\G(\(\?(\^?)([a-z]*)(?:-([a-z]*))?([:)]))/gc) {
+			my ($text, $reset, $set, $unset, $end) = ($1, $2, $3, $4 // '', $5);
+			push @outer, $level if $end eq ':';
+			$level = 0 if $reset || $unset =~ /x/;
+			$level = ($set =~ tr/x//) if $set =~ /x/;
+			$result .= $text;
+		} elsif ($pattern =~ /\G\(/gc) {
+			push @outer, $level;
+			$result .= '(';
+		} elsif ($pattern =~ /\G\)/gc) {
+			$level = pop(@outer) if @outer;
+			$result .= ')';
+		} elsif ($level > 1 && $pattern =~ /\G(\[[ \t]*\^?[ \t]*\]?(?:\\.|\[:\^?\w+:\]|[^\]\\])*\])/gcs) {
+			my $class = $1;
+			$class =~ s/(\\.)|[ \t]+/$1 \/\/ ''/ges;
+			$result .= $class;
+		} elsif ($pattern =~ /\G(\[\^?\]?(?:\\.|\[:\^?\w+:\]|[^\]\\])*\])/gcs) {
+			$result .= $1;
+		} elsif ($pattern =~ /\G(\\[xpPgkNo]\{[^}]*\})/gc) {
+			$result .= $1;
+		} elsif ($level && $pattern =~ /\G\\(?:g(-?\d+)|([1-9])(?!\d))/gc) {
+			# Braces stop a following digit from joining on
+			$result .= '\\g{' . ($1 // $2) . '}';
+		} elsif ($level && $pattern =~ /\G\\x([0-9A-Fa-f]{0,2})/gc) {
+			$result .= "\\x{$1}";
+		} elsif ($pattern =~ /\G(\\.)/gcs) {
+			$result .= $1;
+		} elsif ($level && $pattern =~ /\G(?:[\t\n\x0B\f\r \x{85}\x{200E}\x{200F}\x{2028}\x{2029}]+|#[^\n]*)/gc) {
+			next;
+		} elsif ($level && $pattern =~ /\G($braces)/gc) {
+			$result .= $1;
+		} elsif ($level && $pattern =~ /\G\{/gc) {
+			# Not a quantifier, even if removing space would make it look like one
+			$result .= '\\{';
+		} else {
+			$pattern =~ /\G(.)/gcs;
+			$result .= $1;
+		}
+	}
+
+	return $result;
 }
 
 # A lookbehind at the start, or a lookahead at the end, asks for text outside
@@ -434,7 +501,7 @@ sub generate {
 sub _random_string_smart {
 	my ($self, $len) = @_;
 
-	my $regex_str = $self->{regex_str};
+	my $regex_str = $self->{plain_str};
 
 	# Detect common patterns and generate appropriate characters
 	my @chars;
@@ -756,7 +823,7 @@ Apart from the one for lookarounds, a replacement does not generate the same set
 sub suggest_simpler_pattern {
 	my $self = $_[0];
 
-	my $pattern = $self->{regex_str};
+	my $pattern = $self->{plain_str};
 	my $info = $self->pattern_info();
 
 	# Check for patterns that are too complex
@@ -1025,7 +1092,7 @@ sub pattern_info {
 
 	# Detect pattern features.  Escapes and classes are replaced in a copy
 	# of the pattern, so that what is within them is not mistaken for syntax
-	my @tokens = $self->_tokenize($pattern);
+	my @tokens = $self->_tokenize($self->{plain_str});
 	my $syntax = join('', map { /\A\\[pxgkN]\z/ ? "\x01" : length($_) > 1 ? 'x' : $_ } @tokens);
 	$syntax =~ s/\x01(?:\{[^}]*\})?/x/g;	# \p{L} and \x{12} are not quantified atoms
 
@@ -1045,7 +1112,7 @@ sub pattern_info {
 		max_length          => $max_len,
 		estimated_length    => int(($min_len + $max_len) / 2),
 		features            => \%features,
-		complexity          => $self->_calculate_complexity(\%features, $pattern),
+		complexity          => $self->_calculate_complexity(\%features, $self->{plain_str}),
 	};
 
 	$self->{'_pattern_info_cache'} = $info;
