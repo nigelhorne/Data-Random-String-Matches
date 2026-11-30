@@ -1,9 +1,9 @@
-bin/cookbook
 bin/random-string
 Changes
 cpanfile
 doc/cookbook.md
 examples/bulk-generation
+examples/cookbook
 lib/Data/Random/String/Matches.pm
 LICENSE
 Makefile.PL

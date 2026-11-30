@@ -9,6 +9,7 @@ Revision history for Data-Random-String-Matches
 	- Added support for \k{name}, \g{name}, \g1, \g{1}, \g{-1} and \k'name'
 
 	[ Bug Fixes ]
+	- Fixed random-string --unique, which had no effect
 	- Fixed backreferences to groups which were left out, e.g. (a)?\1
 	- Fixed character classes and groups containing \\], brackets or a leading ]
 	- Fixed \D and \W within a class, ranges with escaped ends such as [\x41-\x43] and [^\S]
@@ -16,7 +17,12 @@ Revision history for Data-Random-String-Matches
 	- validate() no longer accepts an unwanted trailing newline
 	- generate_many() now rejects counts which are not whole numbers
 
+	[ Packaging ]
+	- The cookbook script is now in examples/ and is no longer installed
+	- Removed unused prerequisites
+
 	[ Documentation ]
+	- random-string now reports the version of the module, and documents the new syntax
 	- Added an API SPECIFICATION for each method
 
 0.05	Sun Nov 29 09:34:43 PM EST 2026
